@@ -1,17 +1,25 @@
-import { Text, View, StyleSheet } from "react-native";
+﻿import { Link } from "expo-router";
+import { Text, View } from "react-native";
+import { styles } from "../styles/welcome";
 
 export default function Index() {
   return (
-    <View style={styles.container}>
-      <Text>Edit src/app/index.tsx to edit this screen.</Text>
+    <View style={[styles.screen, styles.welcome]}>
+      <View style={[styles.column, styles.header]}>
+        <Text style={styles.title}>Lorekeeper</Text>
+        <Text style={styles.tagline}>
+          A personal atlas for your fantasy world.
+        </Text>
+      </View>
+
+      <View style={[styles.column, styles.welcomeActions]}>
+        <Link href="./register" style={styles.mainLink}>
+          Register
+        </Link>
+        <Link href="./login" style={styles.mainLink}>
+          Log in
+        </Link>
+      </View>
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-});

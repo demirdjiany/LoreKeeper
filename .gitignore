@@ -57,3 +57,10 @@ Desktop.ini
 
 # Test output
 coverage/
+
+# Local design notes
+/design.md
+/lorekeeper.svg
+
+# Local project instructions
+/AGENTS.md
