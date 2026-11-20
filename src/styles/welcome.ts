@@ -44,12 +44,16 @@ export const styles = StyleSheet.create({
   title: {
     color: "#252B26",
     fontFamily: "serif",
-    fontSize: 32,
+    fontSize: 48,
+    fontWeight: "bold",
+    paddingBottom: 12,
   },
 
   tagline: {
     color: "#252B26",
     fontSize: 16,
+    fontStyle: "italic",
+    opacity: 0.75,
     textAlign: "center",
   },
 });
