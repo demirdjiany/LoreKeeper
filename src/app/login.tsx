@@ -1,4 +1,4 @@
-import { Link } from "expo-router";
+import { Link, router } from "expo-router";
 import { useState } from "react";
 import { Text, View } from "react-native";
 import { z } from "zod";
@@ -38,7 +38,7 @@ export default function Login() {
       return;
     }
 
-    setErrorMessage("");
+    router.replace("/home");
   }
 
   return (

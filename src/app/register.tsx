@@ -1,4 +1,5 @@
-import { Link } from "expo-router";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { Link, router } from "expo-router";
 import { useState } from "react";
 import { Text, View } from "react-native";
 import { z } from "zod";
@@ -17,7 +18,7 @@ export default function Register() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
 
-  function handleRegister() {
+  async function handleRegister() {
     const result = registerSchema.safeParse({ email, password });
     if (!result.success) {
       setErrorMessage(result.error.issues[0].message);
@@ -29,7 +30,13 @@ export default function Register() {
       return;
     }
 
-    setErrorMessage("");
+    try {
+      await AsyncStorage.setItem("profileEmail", result.data.email);
+      setErrorMessage("");
+      router.replace("/home");
+    } catch {
+      setErrorMessage("failed to register");
+    }
   }
 
   return (
