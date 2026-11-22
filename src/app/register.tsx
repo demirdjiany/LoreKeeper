@@ -4,7 +4,7 @@ import { Text, View } from "react-native";
 import FormField, { AuthButton } from "../components/formfield";
 import { styles } from "../styles/auth";
 
-export default function register() {
+export default function Register() {
   return (
     <View style={styles.screen}>
       <View style={styles.column}>
@@ -12,8 +12,16 @@ export default function register() {
       </View>
       <View style={[styles.column, styles.form]}>
         <FormField label="Email" placeholder="enter your email" />
-        <FormField label="Password" placeholder="enter your password" />
-        <FormField label="Confirm Password" placeholder="re-enter your password" />
+        <FormField
+          label="Password"
+          placeholder="enter your password"
+          secureTextEntry={true}
+        />
+        <FormField
+          label="Confirm Password"
+          placeholder="re-enter your password"
+          secureTextEntry={true}
+        />
         <View>
           <AuthButton label="Create Account" />
         </View>

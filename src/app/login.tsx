@@ -1,20 +1,71 @@
 import { Link } from "expo-router";
+import { useState } from "react";
 import { Text, View } from "react-native";
+import { z } from "zod";
 
 import FormField, { AuthButton } from "../components/formfield";
 import { styles } from "../styles/auth";
 
-export default function login() {
+const loginSchema = z.object({
+  email: z.email("Enter a valid email address"),
+  password: z.string().min(1, "Enter your password"),
+});
+
+const testAccount = {
+  email: "yervant@gmail.com",
+  password: "potato",
+};
+
+export default function Login() {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [errorMessage, setErrorMessage] = useState("");
+
+  function handleLogin() {
+    const result = loginSchema.safeParse({ email, password });
+    if (!result.success) {
+      setErrorMessage(result.error.issues[0].message);
+      return;
+    }
+
+    if (result.data.email !== testAccount.email) {
+      setErrorMessage("Incorrect email or password");
+      return;
+    }
+
+    if (result.data.password !== testAccount.password) {
+      setErrorMessage("Incorrect email or password");
+      return;
+    }
+
+    setErrorMessage("");
+    console.log("true");
+  }
+
   return (
     <View style={styles.screen}>
       <View style={styles.column}>
         <Text style={styles.title}> Login </Text>
       </View>
       <View style={[styles.column, styles.form]}>
-        <FormField label="Email" placeholder="enter your email" />
-        <FormField label="Password" placeholder="enter your password" />
+        <FormField
+          label="Email"
+          placeholder="enter your email"
+          value={email}
+          onChangeText={setEmail}
+        />
+        <FormField
+          label="Password"
+          placeholder="enter your password"
+          value={password}
+          onChangeText={setPassword}
+          secureTextEntry={true}
+        />
         <View>
-          <AuthButton label="Login" />
+          <AuthButton label="Login" onPress={handleLogin} />
+          {errorMessage !== "" && (
+            <Text style={styles.errorText}>{errorMessage}</Text>
+          )}
         </View>
       </View>
       <View style={styles.column}>

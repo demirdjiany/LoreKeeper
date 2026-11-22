@@ -65,6 +65,13 @@ export const styles = StyleSheet.create({
     fontWeight: "600",
   },
 
+  errorText: {
+    color: "#913E35",
+    fontSize: 14,
+    lineHeight: 20,
+    marginTop: 8,
+  },
+
   footer: {
     marginTop: 24,
     color: "#252B26",
