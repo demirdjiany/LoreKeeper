@@ -1,6 +1,7 @@
 import { Link } from "expo-router";
-import { Pressable, Text, TextInput, View } from "react-native";
+import { Text, View } from "react-native";
 
+import FormField, { AuthButton } from "../components/formfield";
 import { styles } from "../styles/auth";
 
 export default function register() {
@@ -10,25 +11,11 @@ export default function register() {
         <Text style={styles.title}> Register </Text>
       </View>
       <View style={[styles.column, styles.form]}>
-        <View style={styles.field}>
-          <Text style={styles.label}> Email </Text>
-          <TextInput style={styles.input} placeholder="enter your email" />
-        </View>
-        <View style={styles.field}>
-          <Text style={styles.label}> Password </Text>
-          <TextInput style={styles.input} placeholder="enter your password" />
-        </View>
-        <View style={styles.field}>
-          <Text style={styles.label}> Confirm Password </Text>
-          <TextInput
-            style={styles.input}
-            placeholder="re-enter your password"
-          />
-        </View>
+        <FormField label="Email" placeholder="enter your email" />
+        <FormField label="Password" placeholder="enter your password" />
+        <FormField label="Confirm Password" placeholder="re-enter your password" />
         <View>
-          <Pressable style={styles.button}>
-            <Text style={styles.buttonLabel}> Create Account </Text>
-          </Pressable>
+          <AuthButton label="Create Account" />
         </View>
       </View>
       <View style={styles.column}>
