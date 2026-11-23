@@ -1,3 +1,4 @@
+import { router } from "expo-router";
 import { Image } from "expo-image";
 import * as ImagePicker from "expo-image-picker";
 import { useState } from "react";
@@ -80,10 +81,10 @@ export default function WorldMap() {
   return (
     <View style={styles.screen}>
       <Header>
-        <Pressable>
+        <Pressable onPress={() => router.dismissTo("/home")}>
           <Text style={styles.navButton}>Home</Text>
         </Pressable>
-        <Pressable>
+        <Pressable onPress={() => router.push("/location-storage")}>
           <Text style={styles.navButton}>Locations</Text>
         </Pressable>
       </Header>
