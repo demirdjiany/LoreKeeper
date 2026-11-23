@@ -2,14 +2,16 @@ import { ImageBackground } from "expo-image";
 import { router } from "expo-router";
 import { Pressable, Text, View } from "react-native";
 
+import Footer from "../components/footer";
+import Header from "../components/header";
 import { styles } from "../styles/home";
 
 export default function Home() {
   return (
     <View style={styles.screen}>
-      <View style={styles.header}>
+      <Header>
         <Text style={styles.title}> World Overview </Text>
-      </View>
+      </Header>
       <View style={styles.cards}>
         <View>
           <Pressable onPress={() => router.push("/world-map")}>
@@ -36,9 +38,7 @@ export default function Home() {
           </Pressable>
         </View>
       </View>
-      <View style={styles.footer}>
-        <Text style={styles.footerText}> @Lorekeeper </Text>
-      </View>
+      <Footer />
     </View>
   );
 }
