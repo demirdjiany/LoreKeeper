@@ -15,6 +15,7 @@ import Animated, {
 
 import Footer from "../components/footer";
 import Header from "../components/header";
+import PageScroll from "../components/page-scroll";
 import { styles } from "../styles/home";
 import { mapStyles } from "../styles/world-map";
 
@@ -88,27 +89,29 @@ export default function WorldMap() {
           <Text style={styles.navButton}>Locations</Text>
         </Pressable>
       </Header>
-      <View style={mapStyles.content}>
-        <View style={mapStyles.titleRow}>
-          <Text style={mapStyles.title}>World Map</Text>
-          <Pressable style={mapStyles.button} onPress={pickMap}>
-            <Text style={mapStyles.buttonLabel}>Add</Text>
+      <PageScroll>
+        <View style={mapStyles.content}>
+          <View style={mapStyles.titleRow}>
+            <Text style={mapStyles.title}>World Map</Text>
+            <Pressable style={mapStyles.button} onPress={pickMap}>
+              <Text style={mapStyles.buttonLabel}>Add</Text>
+            </Pressable>
+          </View>
+          <Pressable
+            style={mapStyles.preview}
+            disabled={!mapUri}
+            onPress={() => setIsMapOpen(true)}
+          >
+            {mapUri && (
+              <Image
+                style={mapStyles.image}
+                source={{ uri: mapUri }}
+                contentFit="cover"
+              />
+            )}
           </Pressable>
         </View>
-        <Pressable
-          style={mapStyles.preview}
-          disabled={!mapUri}
-          onPress={() => setIsMapOpen(true)}
-        >
-          {mapUri && (
-            <Image
-              style={mapStyles.image}
-              source={{ uri: mapUri }}
-              contentFit="cover"
-            />
-          )}
-        </Pressable>
-      </View>
+      </PageScroll>
       <Footer />
 
       <Modal visible={isMapOpen} onRequestClose={() => setIsMapOpen(false)}>

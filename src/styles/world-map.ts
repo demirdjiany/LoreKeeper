@@ -2,7 +2,7 @@ import { StyleSheet } from "react-native";
 
 export const mapStyles = StyleSheet.create({
   content: {
-    flex: 1,
+    flexGrow: 1,
     width: "100%",
     maxWidth: 560,
     alignSelf: "center",

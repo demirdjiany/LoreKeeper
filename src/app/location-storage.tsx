@@ -4,6 +4,7 @@ import { Modal, Pressable, Text, TextInput, View } from "react-native";
 
 import Footer from "../components/footer";
 import Header from "../components/header";
+import PageScroll from "../components/page-scroll";
 import { styles as formStyles } from "../styles/auth";
 import { styles } from "../styles/home";
 
@@ -40,31 +41,33 @@ export default function LocationStorage() {
           <Text style={styles.navButton}>World Map</Text>
         </Pressable>
       </Header>
-      <View style={styles.regionsContent}>
-        <Text style={styles.regionsTitle}> Regions </Text>
-        <View style={styles.folderGrid}>
-          {folders.map((folder) => (
+      <PageScroll>
+        <View style={styles.regionsContent}>
+          <Text style={styles.regionsTitle}> Regions </Text>
+          <View style={styles.folderGrid}>
+            {folders.map((folder) => (
+              <Pressable
+                key={folder.id}
+                style={[styles.folderTile, styles.regionTile]}
+                onPress={() =>
+                  router.push({
+                    pathname: "/region-folder",
+                    params: { id: folder.id, name: folder.name },
+                  })
+                }
+              >
+                <Text style={styles.regionTileTitle}>{folder.name}</Text>
+              </Pressable>
+            ))}
             <Pressable
-              key={folder.id}
-              style={[styles.folderTile, styles.regionTile]}
-              onPress={() =>
-                router.push({
-                  pathname: "/region-folder",
-                  params: { id: folder.id, name: folder.name },
-                })
-              }
+              style={styles.folderTile}
+              onPress={() => setFolderFormOpen(true)}
             >
-              <Text style={styles.regionTileTitle}>{folder.name}</Text>
+              <Text style={styles.folderPlus}> + </Text>
             </Pressable>
-          ))}
-          <Pressable
-            style={styles.folderTile}
-            onPress={() => setFolderFormOpen(true)}
-          >
-            <Text style={styles.folderPlus}> + </Text>
-          </Pressable>
+          </View>
         </View>
-      </View>
+      </PageScroll>
       <Footer />
 
       <Modal

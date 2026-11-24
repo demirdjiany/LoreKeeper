@@ -4,6 +4,7 @@ import { Text, View } from "react-native";
 import { z } from "zod";
 
 import FormField, { AuthButton } from "../components/formfield";
+import PageScroll from "../components/page-scroll";
 import { styles } from "../styles/auth";
 
 const loginSchema = z.object({
@@ -42,41 +43,43 @@ export default function Login() {
   }
 
   return (
-    <View style={styles.screen}>
-      <View style={styles.column}>
-        <Text style={styles.title}> Login </Text>
-      </View>
-      <View style={[styles.column, styles.form]}>
-        <FormField
-          label="Email"
-          placeholder="enter your email"
-          value={email}
-          onChangeText={setEmail}
-        />
-        <FormField
-          label="Password"
-          placeholder="enter your password"
-          value={password}
-          onChangeText={setPassword}
-          secureTextEntry={true}
-        />
-        <View>
-          <AuthButton label="Login" onPress={handleLogin} />
-          {errorMessage !== "" && (
-            <Text style={styles.errorText}>{errorMessage}</Text>
-          )}
+    <PageScroll>
+      <View style={styles.screen}>
+        <View style={styles.column}>
+          <Text style={styles.title}> Login </Text>
+        </View>
+        <View style={[styles.column, styles.form]}>
+          <FormField
+            label="Email"
+            placeholder="enter your email"
+            value={email}
+            onChangeText={setEmail}
+          />
+          <FormField
+            label="Password"
+            placeholder="enter your password"
+            value={password}
+            onChangeText={setPassword}
+            secureTextEntry={true}
+          />
+          <View>
+            <AuthButton label="Login" onPress={handleLogin} />
+            {errorMessage !== "" && (
+              <Text style={styles.errorText}>{errorMessage}</Text>
+            )}
+          </View>
+        </View>
+        <View style={styles.column}>
+          <Text style={styles.footer}>
+            {" "}
+            if you do not have an account{" "}
+            <Link href="./register" style={styles.link}>
+              {" "}
+              create account{" "}
+            </Link>
+          </Text>
         </View>
       </View>
-      <View style={styles.column}>
-        <Text style={styles.footer}>
-          {" "}
-          if you do not have an account{" "}
-          <Link href="./register" style={styles.link}>
-            {" "}
-            create account{" "}
-          </Link>
-        </Text>
-      </View>
-    </View>
+    </PageScroll>
   );
 }
