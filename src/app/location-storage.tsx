@@ -1,11 +1,35 @@
 import { router } from "expo-router";
-import { Pressable, Text, View } from "react-native";
+import { useState } from "react";
+import { Modal, Pressable, Text, TextInput, View } from "react-native";
 
 import Footer from "../components/footer";
 import Header from "../components/header";
+import { styles as formStyles } from "../styles/auth";
 import { styles } from "../styles/home";
 
+type Folder = {
+  id: string;
+  name: string;
+};
+
 export default function LocationStorage() {
+  const [isFolderFormOpen, setFolderFormOpen] = useState(false);
+  const [folderName, setFolderName] = useState("");
+  const [folders, setFolders] = useState<Folder[]>([]);
+
+  function addFolder() {
+    const name = folderName.trim();
+
+    if (name === "") {
+      return;
+    }
+
+    const newFolder = { id: Date.now().toString(), name: name };
+    setFolders((previousFolders) => [...previousFolders, newFolder]);
+    setFolderName("");
+    setFolderFormOpen(false);
+  }
+
   return (
     <View style={styles.screen}>
       <Header>
@@ -16,8 +40,64 @@ export default function LocationStorage() {
           <Text style={styles.navButton}>World Map</Text>
         </Pressable>
       </Header>
-      <Text> Location Storage </Text>
+      <View style={styles.regionsContent}>
+        <Text style={styles.regionsTitle}> Regions </Text>
+        <View style={styles.folderGrid}>
+          {folders.map((folder) => (
+            <Pressable
+              key={folder.id}
+              style={[styles.folderTile, styles.regionTile]}
+              onPress={() =>
+                router.push({
+                  pathname: "/region-folder",
+                  params: { id: folder.id, name: folder.name },
+                })
+              }
+            >
+              <Text style={styles.regionTileTitle}>{folder.name}</Text>
+            </Pressable>
+          ))}
+          <Pressable
+            style={styles.folderTile}
+            onPress={() => setFolderFormOpen(true)}
+          >
+            <Text style={styles.folderPlus}> + </Text>
+          </Pressable>
+        </View>
+      </View>
       <Footer />
+
+      <Modal
+        transparent
+        visible={isFolderFormOpen}
+        onRequestClose={() => setFolderFormOpen(false)}
+      >
+        <View style={styles.folderBackdrop}>
+          <View style={styles.folderDialog}>
+            <Text style={styles.dialogTitle}> Create Folder </Text>
+            <TextInput
+              style={formStyles.input}
+              placeholder="enter region name"
+              value={folderName}
+              onChangeText={setFolderName}
+            />
+            <View style={styles.dialogActions}>
+              <Pressable
+                style={[formStyles.button, styles.dialogAction]}
+                onPress={() => setFolderFormOpen(false)}
+              >
+                <Text style={formStyles.buttonLabel}>Cancel</Text>
+              </Pressable>
+              <Pressable
+                style={[formStyles.button, styles.dialogAction]}
+                onPress={addFolder}
+              >
+                <Text style={formStyles.buttonLabel}>Create</Text>
+              </Pressable>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
