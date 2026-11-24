@@ -1,7 +1,9 @@
-import { router } from "expo-router";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { File, Paths } from "expo-file-system";
 import { Image } from "expo-image";
 import * as ImagePicker from "expo-image-picker";
-import { useState } from "react";
+import { router } from "expo-router";
+import { useEffect, useState } from "react";
 import { Modal, Pressable, Text, View } from "react-native";
 import {
   GestureDetector,
@@ -30,6 +32,25 @@ export default function WorldMap() {
   const offsetX = useSharedValue(0);
   const dragStartX = useSharedValue(0);
 
+  useEffect(() => {
+    async function loadMap() {
+      const storedMap = await AsyncStorage.getItem("worldMap");
+      if (!storedMap) {
+        return;
+      }
+
+      const savedMap = JSON.parse(storedMap);
+      if (!new File(savedMap.uri).exists) {
+        return;
+      }
+
+      setMapUri(savedMap.uri);
+      setMapSize({ width: savedMap.width, height: savedMap.height });
+    }
+
+    loadMap().catch((error) => console.warn("Could not load map:", error));
+  }, []);
+
   async function pickMap() {
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ["images"],
@@ -37,8 +58,23 @@ export default function WorldMap() {
 
     if (!result.canceled) {
       const selectedMap = result.assets[0];
+      const pickedFile = new File(selectedMap.uri);
+      const savedFile = new File(
+        Paths.document,
+        `world-map-${Date.now()}${pickedFile.extension}`,
+      );
 
-      setMapUri(selectedMap.uri);
+      await pickedFile.copy(savedFile);
+
+      const savedMap = {
+        uri: savedFile.uri,
+        width: selectedMap.width,
+        height: selectedMap.height,
+      };
+
+      await AsyncStorage.setItem("worldMap", JSON.stringify(savedMap));
+
+      setMapUri(savedMap.uri);
       setMapSize({
         width: selectedMap.width,
         height: selectedMap.height,
