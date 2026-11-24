@@ -1,5 +1,6 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { router } from "expo-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Modal, Pressable, Text, TextInput, View } from "react-native";
 
 import Footer from "../components/footer";
@@ -18,7 +19,22 @@ export default function LocationStorage() {
   const [folderName, setFolderName] = useState("");
   const [folders, setFolders] = useState<Folder[]>([]);
 
-  function addFolder() {
+  useEffect(() => {
+    async function loadFolders() {
+      const storedFolders = await AsyncStorage.getItem("folders");
+      if (!storedFolders) {
+        return;
+      }
+
+      setFolders(JSON.parse(storedFolders));
+    }
+
+    loadFolders().catch((error) => {
+      console.warn("Could not load folders");
+    });
+  }, []);
+
+  async function addFolder() {
     const name = folderName.trim();
 
     if (name === "") {
@@ -26,7 +42,10 @@ export default function LocationStorage() {
     }
 
     const newFolder = { id: Date.now().toString(), name: name };
-    setFolders((previousFolders) => [...previousFolders, newFolder]);
+    const updatedFolders = [...folders, newFolder];
+    await AsyncStorage.setItem("folders", JSON.stringify(updatedFolders));
+    setFolders(updatedFolders);
+
     setFolderName("");
     setFolderFormOpen(false);
   }
