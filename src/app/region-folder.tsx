@@ -147,7 +147,9 @@ export default function RegionFolder() {
               {confirmRemove ? "Remove location?" : selected ? "Rename Location" : "Create Location"}
             </Text>
             {confirmRemove && selected ? (
-              <Text>Remove {selected.name} and its saved lore?</Text>
+              <Text style={styles.removeFolderMessage}>
+                Remove {selected.name} and its saved lore?
+              </Text>
             ) : (
               <TextInput
                 style={formStyles.input}
@@ -166,7 +168,11 @@ export default function RegionFolder() {
                 <Text style={formStyles.buttonLabel}>Cancel</Text>
               </Pressable>
               <Pressable
-                style={[formStyles.button, styles.dialogAction]}
+                style={[
+                  formStyles.button,
+                  styles.dialogAction,
+                  confirmRemove && styles.confirmRemoveButton,
+                ]}
                 disabled={busy || (!confirmRemove && !locationName.trim())}
                 onPress={saveLocation}
               >
@@ -177,11 +183,13 @@ export default function RegionFolder() {
             </View>
             {selected && !confirmRemove && (
               <Pressable
-                style={styles.removeLocationAction}
+                style={[formStyles.button, styles.removeFolderOutline]}
                 disabled={busy}
                 onPress={() => setConfirmRemove(true)}
               >
-                <Text style={formStyles.errorText}>Remove location</Text>
+                <Text style={[formStyles.buttonLabel, styles.removeFolderLabel]}>
+                  Remove location
+                </Text>
               </Pressable>
             )}
           </View>

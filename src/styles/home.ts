@@ -141,10 +141,24 @@ export const styles = StyleSheet.create({
     textAlign: "center",
   },
 
-  removeLocationAction: {
-    minHeight: 44,
-    alignItems: "center",
-    justifyContent: "center",
+  removeFolderOutline: {
+    backgroundColor: "transparent",
+    borderWidth: 1,
+    borderColor: "#913E35",
+  },
+
+  removeFolderLabel: {
+    color: "#913E35",
+  },
+
+  confirmRemoveButton: {
+    backgroundColor: "#913E35",
+  },
+
+  removeFolderMessage: {
+    color: "#252B26",
+    fontSize: 16,
+    lineHeight: 24,
   },
 
   dialogActions: {

@@ -3,11 +3,13 @@ import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { Modal, Pressable, Text, TextInput, View } from "react-native";
 
+import EditButton from "@/components/edit-button";
 import Footer from "../components/footer";
 import Header from "../components/header";
 import PageScroll from "../components/page-scroll";
 import { styles as formStyles } from "../styles/auth";
 import { styles } from "../styles/home";
+import { detailStyles } from "../styles/location-details";
 
 type Folder = {
   id: string;
@@ -18,6 +20,12 @@ export default function LocationStorage() {
   const [isFolderFormOpen, setFolderFormOpen] = useState(false);
   const [folderName, setFolderName] = useState("");
   const [folders, setFolders] = useState<Folder[]>([]);
+
+  const [editing, setEditing] = useState(false);
+  const [selected, setSelected] = useState<Folder | null>(null);
+  const [confirmRemove, setConfirmRemove] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     async function loadFolders() {
@@ -30,24 +38,57 @@ export default function LocationStorage() {
     }
 
     loadFolders().catch((error) => {
-      console.warn("Could not load folders");
+      console.warn("Could not load folders", error);
     });
   }, []);
 
-  async function addFolder() {
-    const name = folderName.trim();
-
-    if (name === "") {
-      return;
-    }
-
-    const newFolder = { id: Date.now().toString(), name: name };
-    const updatedFolders = [...folders, newFolder];
-    await AsyncStorage.setItem("folders", JSON.stringify(updatedFolders));
-    setFolders(updatedFolders);
-
-    setFolderName("");
+  function closeFolderForm() {
     setFolderFormOpen(false);
+    setSelected(null);
+    setFolderName("");
+    setConfirmRemove(false);
+    setError("");
+  }
+
+  async function saveFolder() {
+    const name = folderName.trim();
+    if (busy || (!confirmRemove && name === "")) return;
+
+    setBusy(true);
+    setError("");
+    try {
+      let updatedFolders: Folder[];
+      let keysToRemove: string[] = [];
+
+      if (selected && confirmRemove) {
+        const lorePrefix = `lore:${selected.id}:`;
+        const keys = await AsyncStorage.getAllKeys();
+        keysToRemove = keys.filter((key) => key.startsWith(lorePrefix));
+        keysToRemove.push(`locations:${selected.id}`);
+        updatedFolders = folders.filter((folder) => folder.id !== selected.id);
+      } else if (selected) {
+        updatedFolders = folders.map((folder) => {
+          if (folder.id === selected.id) {
+            return { ...folder, name };
+          }
+          return folder;
+        });
+      } else {
+        const newFolder = { id: Date.now().toString(), name };
+        updatedFolders = [...folders, newFolder];
+      }
+
+      await AsyncStorage.setItem("folders", JSON.stringify(updatedFolders));
+      setFolders(updatedFolders);
+      if (keysToRemove.length > 0) {
+        await AsyncStorage.multiRemove(keysToRemove);
+      }
+      closeFolderForm();
+    } catch {
+      setError("Could not finish saving. Please try again.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
@@ -62,18 +103,34 @@ export default function LocationStorage() {
       </Header>
       <PageScroll>
         <View style={styles.regionsContent}>
-          <Text style={styles.regionsTitle}> Regions </Text>
+          <View style={detailStyles.titleRow}>
+            <Text style={[styles.regionsTitle, detailStyles.title]}>
+              Regions
+            </Text>
+            <EditButton
+              label={editing ? "Done" : "Edit"}
+              onPress={() => setEditing(!editing)}
+            />
+          </View>
+          {editing && <Text>Choose a region to rename or remove.</Text>}
           <View style={styles.folderGrid}>
             {folders.map((folder) => (
               <Pressable
                 key={folder.id}
                 style={[styles.folderTile, styles.regionTile]}
-                onPress={() =>
+                onPress={() => {
+                  if (editing) {
+                    setSelected(folder);
+                    setFolderName(folder.name);
+                    setFolderFormOpen(true);
+                    return;
+                  }
+
                   router.push({
                     pathname: "/region-folder",
                     params: { id: folder.id, name: folder.name },
-                  })
-                }
+                  });
+                }}
               >
                 <Text style={styles.regionTileTitle}>{folder.name}</Text>
               </Pressable>
@@ -92,31 +149,58 @@ export default function LocationStorage() {
       <Modal
         transparent
         visible={isFolderFormOpen}
-        onRequestClose={() => setFolderFormOpen(false)}
+        onRequestClose={() => {
+          if (!busy) closeFolderForm();
+        }}
       >
         <View style={styles.folderBackdrop}>
           <View style={styles.folderDialog}>
-            <Text style={styles.dialogTitle}> Create Folder </Text>
-            <TextInput
-              style={formStyles.input}
-              placeholder="enter region name"
-              value={folderName}
-              onChangeText={setFolderName}
-            />
+            <Text style={styles.dialogTitle}>
+              {confirmRemove ? "Remove Folder?" : selected ? "Rename Folder" : "Create Folder"}
+            </Text>
+            {selected && confirmRemove ? (
+              <Text style={styles.removeFolderMessage}>Remove {selected.name} and all its locations and lore?</Text>
+            ) : (
+              <TextInput
+                editable={!busy}
+                style={formStyles.input}
+                placeholder="enter region name"
+                value={folderName}
+                onChangeText={setFolderName}
+              />
+            )}
+            {error !== "" && <Text style={formStyles.errorText}>{error}</Text>}
             <View style={styles.dialogActions}>
               <Pressable
                 style={[formStyles.button, styles.dialogAction]}
-                onPress={() => setFolderFormOpen(false)}
+                disabled={busy}
+                onPress={closeFolderForm}
               >
                 <Text style={formStyles.buttonLabel}>Cancel</Text>
               </Pressable>
               <Pressable
-                style={[formStyles.button, styles.dialogAction]}
-                onPress={addFolder}
+                style={[
+                  formStyles.button,
+                  styles.dialogAction,
+                  confirmRemove && styles.confirmRemoveButton,
+                ]}
+                disabled={busy || (!confirmRemove && !folderName.trim())}
+                onPress={saveFolder}
               >
-                <Text style={formStyles.buttonLabel}>Create</Text>
+                <Text style={formStyles.buttonLabel}>
+                  {confirmRemove ? "Remove" : selected ? "Rename" : "Create"}
+                </Text>
               </Pressable>
             </View>
+            {selected && !confirmRemove && (
+              <Pressable
+                style={[formStyles.button, styles.removeFolderOutline]}
+                disabled={busy}
+                onPress={() => setConfirmRemove(true)}
+              >
+                <Text style={[formStyles.buttonLabel, styles.removeFolderLabel]}>Remove folder</Text>
+              </Pressable>
+            )}
           </View>
         </View>
       </Modal>
