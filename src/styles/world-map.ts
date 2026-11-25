@@ -21,13 +21,12 @@ export const mapStyles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
+    paddingTop: 12,
     gap: 8,
   },
 
   title: {
     flexShrink: 1,
-    alignSelf: "flex-start",
-    paddingTop: 12,
     color: "#252B26",
     fontFamily: "serif",
     fontSize: 40,
@@ -36,7 +35,6 @@ export const mapStyles = StyleSheet.create({
   },
 
   button: {
-    marginTop: 56,
     width: 72,
     height: 44,
     justifyContent: "center",
@@ -54,13 +52,45 @@ export const mapStyles = StyleSheet.create({
   preview: {
     width: "100%",
     aspectRatio: 1.7,
-    flexShrink: 1,
-    marginVertical: "auto",
+    flexShrink: 0,
     overflow: "hidden",
     backgroundColor: "#EFE8DA",
     borderColor: "#B38A48",
     borderWidth: 1,
     borderRadius: 12,
+  },
+
+  addTile: {
+    alignItems: "center",
+    justifyContent: "center",
+  },
+
+  plus: {
+    fontSize: 40,
+    fontWeight: "500",
+    color: "#80643A",
+  },
+
+  confirmation: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    justifyContent: "flex-end",
+    gap: 8,
+    paddingVertical: 8,
+  },
+
+  removeButton: {
+    backgroundColor: "#913E35",
+  },
+
+  removeLabel: {
+    color: "#F6F1E6",
+    fontWeight: "bold",
+  },
+
+  error: {
+    color: "#913E35",
   },
 
   closeButton: {
