@@ -141,6 +141,12 @@ export const styles = StyleSheet.create({
     textAlign: "center",
   },
 
+  removeLocationAction: {
+    minHeight: 44,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+
   dialogActions: {
     flexDirection: "row",
     gap: 12,

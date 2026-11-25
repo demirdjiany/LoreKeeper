@@ -3,10 +3,12 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { Modal, Pressable, Text, TextInput, View } from "react-native";
 
+import EditButton from "@/components/edit-button";
 import Header from "../components/header";
 import PageScroll from "../components/page-scroll";
 import { styles as formStyles } from "../styles/auth";
 import { styles } from "../styles/home";
+import { detailStyles } from "../styles/location-details";
 
 type Location = {
   id: string;
@@ -21,7 +23,16 @@ export default function RegionFolder() {
   const [locationName, setLocationName] = useState("");
   const [locations, setLocations] = useState<Location[]>([]);
 
+  const [editing, setEditing] = useState(false);
+  const [selected, setSelected] = useState<Location | null>(null);
+  const [confirmRemove, setConfirmRemove] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
   function closeLocationForm() {
+    setSelected(null);
+    setConfirmRemove(false);
+    setError("");
     setLocationFormOpen(false);
     setLocationName("");
   }
@@ -37,20 +48,38 @@ export default function RegionFolder() {
     });
   }, [storageKey]);
 
-  async function addLocation() {
+  async function saveLocation() {
     const name = locationName.trim();
 
-    if (name === "") {
+    if (busy || (!confirmRemove && name === "")) {
       return;
     }
 
-    const newLocation = { id: Date.now().toString(), name: name };
-    const updatedLocations = [...locations, newLocation];
-    await AsyncStorage.setItem(storageKey, JSON.stringify(updatedLocations));
-    setLocations(updatedLocations);
+    setBusy(true);
+    setError("");
+    try {
+      let updatedLocations: Location[];
+      if (selected && confirmRemove) {
+        updatedLocations = locations.filter((location) => location.id !== selected.id);
+      } else if (selected) {
+        updatedLocations = locations.map((location) =>
+          location.id === selected.id ? { ...location, name } : location
+        );
+      } else {
+        updatedLocations = [...locations, { id: Date.now().toString(), name }];
+      }
 
-    setLocationName("");
-    setLocationFormOpen(false);
+      await AsyncStorage.setItem(storageKey, JSON.stringify(updatedLocations));
+      setLocations(updatedLocations);
+      if (selected && confirmRemove) {
+        await AsyncStorage.removeItem(`lore:${id}:${selected.id}`);
+      }
+      closeLocationForm();
+    } catch {
+      setError("Could not finish saving. Please try again.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
@@ -62,13 +91,25 @@ export default function RegionFolder() {
       </Header>
       <PageScroll>
         <View style={styles.regionsContent}>
-          <Text style={styles.regionsTitle}>{name || "Region"}</Text>
+          <View style={detailStyles.titleRow}>
+            <Text style={[styles.regionsTitle, detailStyles.title]}>
+              {name || "Region"}
+            </Text>
+            <EditButton label={editing ? "Done" : "Edit"} onPress={() => setEditing(!editing)} />
+          </View>
+          {editing && <Text>Choose a location to rename or remove.</Text>}
           <View style={styles.folderGrid}>
             {locations.map((location) => (
               <Pressable
                 key={location.id}
                 style={[styles.folderTile, styles.regionTile]}
-                onPress={() =>
+                onPress={() => {
+                  if (editing) {
+                    setSelected(location);
+                    setLocationName(location.name);
+                    setLocationFormOpen(true);
+                    return;
+                  }
                   router.push({
                     pathname: "/location-details",
                     params: {
@@ -76,19 +117,21 @@ export default function RegionFolder() {
                       locationId: location.id,
                       name: location.name,
                     },
-                  })
-                }
+                  });
+                }}
               >
                 <Text style={styles.regionTileTitle}>{location.name}</Text>
               </Pressable>
             ))}
-            <Pressable
-              accessibilityLabel="Add location"
-              style={styles.folderTile}
-              onPress={() => setLocationFormOpen(true)}
-            >
-              <Text style={styles.folderPlus}> + </Text>
-            </Pressable>
+            {!editing && (
+              <Pressable
+                accessibilityLabel="Add location"
+                style={styles.folderTile}
+                onPress={() => setLocationFormOpen(true)}
+              >
+                <Text style={styles.folderPlus}> + </Text>
+              </Pressable>
+            )}
           </View>
         </View>
       </PageScroll>
@@ -96,32 +139,51 @@ export default function RegionFolder() {
       <Modal
         transparent
         visible={isLocationFormOpen}
-        onRequestClose={closeLocationForm}
+        onRequestClose={() => { if (!busy) closeLocationForm(); }}
       >
         <View style={styles.folderBackdrop}>
           <View style={styles.folderDialog}>
-            <Text style={styles.dialogTitle}> Create Location </Text>
-            <TextInput
-              style={formStyles.input}
-              placeholder="Enter location name"
-              value={locationName}
-              onChangeText={setLocationName}
-            />
+            <Text style={styles.dialogTitle}>
+              {confirmRemove ? "Remove location?" : selected ? "Rename Location" : "Create Location"}
+            </Text>
+            {confirmRemove && selected ? (
+              <Text>Remove {selected.name} and its saved lore?</Text>
+            ) : (
+              <TextInput
+                style={formStyles.input}
+                placeholder="Enter location name"
+                value={locationName}
+                onChangeText={setLocationName}
+              />
+            )}
+            {error !== "" && <Text style={formStyles.errorText}>{error}</Text>}
             <View style={styles.dialogActions}>
               <Pressable
                 style={[formStyles.button, styles.dialogAction]}
+                disabled={busy}
                 onPress={closeLocationForm}
               >
                 <Text style={formStyles.buttonLabel}>Cancel</Text>
               </Pressable>
               <Pressable
                 style={[formStyles.button, styles.dialogAction]}
-                disabled={!locationName.trim()}
-                onPress={addLocation}
+                disabled={busy || (!confirmRemove && !locationName.trim())}
+                onPress={saveLocation}
               >
-                <Text style={formStyles.buttonLabel}>Create</Text>
+                <Text style={formStyles.buttonLabel}>
+                  {confirmRemove ? "Remove" : selected ? "Rename" : "Create"}
+                </Text>
               </Pressable>
             </View>
+            {selected && !confirmRemove && (
+              <Pressable
+                style={styles.removeLocationAction}
+                disabled={busy}
+                onPress={() => setConfirmRemove(true)}
+              >
+                <Text style={formStyles.errorText}>Remove location</Text>
+              </Pressable>
+            )}
           </View>
         </View>
       </Modal>

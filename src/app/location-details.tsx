@@ -11,7 +11,11 @@ import { styles } from "../styles/home";
 import { detailStyles } from "../styles/location-details";
 
 export default function LocationDetails() {
-  const { regionId, locationId, name = "Location" } = useLocalSearchParams<{
+  const {
+    regionId,
+    locationId,
+    name = "Location",
+  } = useLocalSearchParams<{
     regionId: string;
     locationId: string;
     name: string;
@@ -46,7 +50,8 @@ export default function LocationDetails() {
     }
 
     loadLore().catch(() => {
-      if (open) setError("Could not load lore. Reopen this location to try again.");
+      if (open)
+        setError("Could not load lore. Reopen this location to try again.");
     });
 
     return () => {
@@ -77,7 +82,11 @@ export default function LocationDetails() {
       </Header>
       <PageScroll>
         <View style={styles.regionsContent}>
-          <Text style={styles.regionsTitle}>{name}</Text>
+          <View style={detailStyles.titleRow}>
+            <Text style={[styles.regionsTitle, detailStyles.title]}>
+              {name}
+            </Text>
+          </View>
           <View style={formStyles.field}>
             <TextInput
               accessibilityLabel="Lore"
@@ -97,9 +106,7 @@ export default function LocationDetails() {
             onPress={saveLore}
             style={[formStyles.button, !canEdit && detailStyles.disabledButton]}
           >
-            <Text style={formStyles.buttonLabel}>
-              {buttonLabel}
-            </Text>
+            <Text style={formStyles.buttonLabel}>{buttonLabel}</Text>
           </Pressable>
           {error !== "" && <Text style={formStyles.errorText}>{error}</Text>}
         </View>
