@@ -42,7 +42,8 @@ export const styles = StyleSheet.create({
 
   folderTile: {
     width: "48%",
-    aspectRatio: 1,
+    minHeight: 110,
+    flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     borderRadius: 12,
@@ -57,6 +58,7 @@ export const styles = StyleSheet.create({
   },
 
   regionTileTitle: {
+    flex: 1,
     includeFontPadding: false,
     color: "#E9C985",
     fontFamily: "serif",

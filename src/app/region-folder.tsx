@@ -1,3 +1,4 @@
+import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
@@ -141,59 +142,61 @@ export default function RegionFolder() {
         visible={isLocationFormOpen}
         onRequestClose={() => { if (!busy) closeLocationForm(); }}
       >
-        <View style={styles.folderBackdrop}>
-          <View style={styles.folderDialog}>
-            <Text style={styles.dialogTitle}>
-              {confirmRemove ? "Remove location?" : selected ? "Rename Location" : "Create Location"}
-            </Text>
-            {confirmRemove && selected ? (
-              <Text style={styles.removeFolderMessage}>
-                Remove {selected.name} and its saved lore?
+        <SafeAreaProvider>
+          <SafeAreaView style={styles.folderBackdrop}>
+            <View style={styles.folderDialog}>
+              <Text style={styles.dialogTitle}>
+                {confirmRemove ? "Remove location?" : selected ? "Rename Location" : "Create Location"}
               </Text>
-            ) : (
-              <TextInput
-                style={formStyles.input}
-                placeholder="Enter location name"
-                value={locationName}
-                onChangeText={setLocationName}
-              />
-            )}
-            {error !== "" && <Text style={formStyles.errorText}>{error}</Text>}
-            <View style={styles.dialogActions}>
-              <Pressable
-                style={[formStyles.button, styles.dialogAction]}
-                disabled={busy}
-                onPress={closeLocationForm}
-              >
-                <Text style={formStyles.buttonLabel}>Cancel</Text>
-              </Pressable>
-              <Pressable
-                style={[
-                  formStyles.button,
-                  styles.dialogAction,
-                  confirmRemove && styles.confirmRemoveButton,
-                ]}
-                disabled={busy || (!confirmRemove && !locationName.trim())}
-                onPress={saveLocation}
-              >
-                <Text style={formStyles.buttonLabel}>
-                  {confirmRemove ? "Remove" : selected ? "Rename" : "Create"}
+              {confirmRemove && selected ? (
+                <Text style={styles.removeFolderMessage}>
+                  Remove {selected.name} and its saved lore?
                 </Text>
-              </Pressable>
+              ) : (
+                <TextInput
+                  style={formStyles.input}
+                  placeholder="Enter location name"
+                  value={locationName}
+                  onChangeText={setLocationName}
+                />
+              )}
+              {error !== "" && <Text style={formStyles.errorText}>{error}</Text>}
+              <View style={styles.dialogActions}>
+                <Pressable
+                  style={[formStyles.button, styles.dialogAction]}
+                  disabled={busy}
+                  onPress={closeLocationForm}
+                >
+                  <Text style={formStyles.buttonLabel}>Cancel</Text>
+                </Pressable>
+                <Pressable
+                  style={[
+                    formStyles.button,
+                    styles.dialogAction,
+                    confirmRemove && styles.confirmRemoveButton,
+                  ]}
+                  disabled={busy || (!confirmRemove && !locationName.trim())}
+                  onPress={saveLocation}
+                >
+                  <Text style={formStyles.buttonLabel}>
+                    {confirmRemove ? "Remove" : selected ? "Rename" : "Create"}
+                  </Text>
+                </Pressable>
+              </View>
+              {selected && !confirmRemove && (
+                <Pressable
+                  style={[formStyles.button, styles.removeFolderOutline]}
+                  disabled={busy}
+                  onPress={() => setConfirmRemove(true)}
+                >
+                  <Text style={[formStyles.buttonLabel, styles.removeFolderLabel]}>
+                    Remove location
+                  </Text>
+                </Pressable>
+              )}
             </View>
-            {selected && !confirmRemove && (
-              <Pressable
-                style={[formStyles.button, styles.removeFolderOutline]}
-                disabled={busy}
-                onPress={() => setConfirmRemove(true)}
-              >
-                <Text style={[formStyles.buttonLabel, styles.removeFolderLabel]}>
-                  Remove location
-                </Text>
-              </Pressable>
-            )}
-          </View>
-        </View>
+          </SafeAreaView>
+        </SafeAreaProvider>
       </Modal>
     </View>
   );

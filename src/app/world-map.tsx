@@ -14,6 +14,8 @@ import Animated, {
   useAnimatedStyle,
   useSharedValue,
 } from "react-native-reanimated";
+import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
+import { layoutStyles } from "../styles/layout";
 
 import Footer from "../components/footer";
 import Header from "../components/header";
@@ -49,14 +51,18 @@ export default function WorldMap() {
         const entries: WorldMapEntry[] = Array.isArray(parsed)
           ? parsed
           : [{ ...parsed, id: parsed.uri }];
-        setMaps(entries.filter((entry) =>
-          Platform.OS === "web" || new File(entry.uri).exists
-        ));
+        setMaps(
+          entries.filter(
+            (entry) => Platform.OS === "web" || new File(entry.uri).exists,
+          ),
+        );
       }
       setReady(true);
     }
 
-    loadMaps().catch(() => setError("Could not load your maps. Reopen this screen to try again."));
+    loadMaps().catch(() =>
+      setError("Could not load your maps. Reopen this screen to try again."),
+    );
   }, []);
 
   async function pickMap() {
@@ -79,16 +85,24 @@ export default function WorldMap() {
         uri = `data:${image.mimeType};base64,${image.base64}`;
       } else {
         const source = new File(image.uri);
-        copiedFile = new File(Paths.document, `world-map-${id}${source.extension}`);
+        copiedFile = new File(
+          Paths.document,
+          `world-map-${id}${source.extension}`,
+        );
         await source.copy(copiedFile);
         uri = copiedFile.uri;
       }
 
-      const updated = [...maps, { id, uri, width: image.width, height: image.height }];
+      const updated = [
+        ...maps,
+        { id, uri, width: image.width, height: image.height },
+      ];
       await AsyncStorage.setItem("worldMap", JSON.stringify(updated));
       setMaps(updated);
     } catch {
-      setError("Could not add the map. Try a smaller image or check available storage.");
+      setError(
+        "Could not add the map. Try a smaller image or check available storage.",
+      );
       if (copiedFile?.exists) await copiedFile.delete();
     } finally {
       setBusy(false);
@@ -107,7 +121,11 @@ export default function WorldMap() {
       setRemoving(false);
       if (Platform.OS !== "web") {
         const file = new File(map.uri);
-        if (file.exists && file.parentDirectory.uri === Paths.document.uri && file.name.startsWith("world-map-")) {
+        if (
+          file.exists &&
+          file.parentDirectory.uri === Paths.document.uri &&
+          file.name.startsWith("world-map-")
+        ) {
           await file.delete();
         }
       }
@@ -174,7 +192,9 @@ export default function WorldMap() {
                   setRemoving(!removing);
                 }}
               >
-                <Text style={mapStyles.buttonLabel}>{removing ? "Done" : "Remove"}</Text>
+                <Text style={mapStyles.buttonLabel}>
+                  {removing ? "Done" : "Remove"}
+                </Text>
               </Pressable>
             )}
           </View>
@@ -196,15 +216,27 @@ export default function WorldMap() {
                   }
                 }}
               >
-                <Image style={mapStyles.image} source={{ uri: map.uri }} contentFit="cover" />
+                <Image
+                  style={mapStyles.image}
+                  source={{ uri: map.uri }}
+                  contentFit="cover"
+                />
               </Pressable>
               {removeId === map.id && (
                 <View style={mapStyles.confirmation}>
                   <Text>Remove this map?</Text>
-                  <Pressable style={mapStyles.button} disabled={busy} onPress={() => setRemoveId(null)}>
+                  <Pressable
+                    style={mapStyles.button}
+                    disabled={busy}
+                    onPress={() => setRemoveId(null)}
+                  >
                     <Text style={mapStyles.buttonLabel}>Cancel</Text>
                   </Pressable>
-                  <Pressable style={[mapStyles.button, mapStyles.removeButton]} disabled={busy} onPress={() => removeMap(map)}>
+                  <Pressable
+                    style={[mapStyles.button, mapStyles.removeButton]}
+                    disabled={busy}
+                    onPress={() => removeMap(map)}
+                  >
                     <Text style={mapStyles.removeLabel}>Remove</Text>
                   </Pressable>
                 </View>
@@ -227,32 +259,38 @@ export default function WorldMap() {
       <Footer />
 
       <Modal visible={openMap !== null} onRequestClose={() => setOpenMap(null)}>
-        <Pressable
-          style={mapStyles.closeButton}
-          onPress={() => setOpenMap(null)}
-        >
-          <Text style={mapStyles.buttonLabel}>Close</Text>
-        </Pressable>
-        <GestureHandlerRootView
-          style={mapStyles.gestureArea}
-          onLayout={(event) => {
-            const { width, height } = event.nativeEvent.layout;
-            setViewerSize({ width, height });
-          }}
-        >
-          {openMap && (
-            <GestureDetector gesture={pan}>
-              <Animated.View style={[displayedMapSize, panStyle]}>
-                <Image
-                  draggable={false}
-                  style={displayedMapSize}
-                  source={{ uri: openMap.uri }}
-                  contentFit="cover"
-                />
-              </Animated.View>
-            </GestureDetector>
-          )}
-        </GestureHandlerRootView>
+        <SafeAreaProvider>
+          <SafeAreaView style={layoutStyles.screen}>
+            <View style={layoutStyles.screen}>
+              <Pressable
+                style={mapStyles.closeButton}
+                onPress={() => setOpenMap(null)}
+              >
+                <Text style={mapStyles.buttonLabel}>Close</Text>
+              </Pressable>
+              <GestureHandlerRootView
+                style={mapStyles.gestureArea}
+                onLayout={(event) => {
+                  const { width, height } = event.nativeEvent.layout;
+                  setViewerSize({ width, height });
+                }}
+              >
+                {openMap && (
+                  <GestureDetector gesture={pan}>
+                    <Animated.View style={[displayedMapSize, panStyle]}>
+                      <Image
+                        draggable={false}
+                        style={displayedMapSize}
+                        source={{ uri: openMap.uri }}
+                        contentFit="cover"
+                      />
+                    </Animated.View>
+                  </GestureDetector>
+                )}
+              </GestureHandlerRootView>
+            </View>
+          </SafeAreaView>
+        </SafeAreaProvider>
       </Modal>
     </View>
   );
