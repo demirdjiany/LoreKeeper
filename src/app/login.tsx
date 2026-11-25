@@ -1,8 +1,9 @@
-import { Link, router } from "expo-router";
-import { useState } from "react";
+import { Link } from "expo-router";
+import { useContext, useState } from "react";
 import { Text, View } from "react-native";
 import { z } from "zod";
 
+import { SessionContext } from "@/context/session";
 import FormField, { AuthButton } from "../components/formfield";
 import PageScroll from "../components/page-scroll";
 import { styles } from "../styles/login";
@@ -21,8 +22,9 @@ export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
+  const session = useContext(SessionContext);
 
-  function handleLogin() {
+  async function handleLogin() {
     const result = loginSchema.safeParse({ email, password });
     if (!result.success) {
       setErrorMessage(result.error.issues[0].message);
@@ -39,7 +41,16 @@ export default function Login() {
       return;
     }
 
-    router.replace("/home");
+    if (!session) {
+      setErrorMessage("Session unavailable. Please reopen the app");
+      return;
+    }
+
+    try {
+      await session.login();
+    } catch {
+      setErrorMessage("Could not save your login. Please try again");
+    }
   }
 
   return (

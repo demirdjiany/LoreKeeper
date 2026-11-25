@@ -34,7 +34,7 @@ export default function Register() {
     try {
       await AsyncStorage.setItem("profileEmail", result.data.email);
       setErrorMessage("");
-      router.replace("/home");
+      router.replace("/login");
     } catch {
       setErrorMessage("failed to register");
     }
