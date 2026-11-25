@@ -48,7 +48,7 @@ export const mapStyles = StyleSheet.create({
   buttonLabel: {
     color: "#E9C985",
     fontSize: 16,
-    fontWeight: "600",
+    fontWeight: "bold",
   },
 
   preview: {

@@ -24,7 +24,7 @@ export const styles = StyleSheet.create({
     color: "#E9C985",
     fontSize: 13,
     lineHeight: 20,
-    fontWeight: "600",
+    fontWeight: "bold",
     textAlign: "center",
   },
 });
