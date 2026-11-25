@@ -15,6 +15,11 @@ export const styles = StyleSheet.create({
     borderBottomColor: "#B38A48",
   },
 
+  rightAction: {
+    position: "absolute",
+    right: 8,
+  },
+
   navButton: {
     minHeight: 44,
     paddingHorizontal: 4,

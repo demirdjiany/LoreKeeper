@@ -11,12 +11,12 @@ export default function Home() {
   return (
     <View style={styles.screen}>
       <Header>
-        <Text style={styles.title}> World Overview </Text>
+        <Text style={styles.title}>World Overview</Text>
       </Header>
-      <PageScroll>
+      <PageScroll style={styles.cardScroll}>
         <View style={styles.cards}>
-          <View>
-            <Pressable onPress={() => router.push("/world-map")}>
+          <View style={styles.card}>
+            <Pressable style={styles.card} onPress={() => router.push("/world-map")}>
               <ImageBackground
                 source={require("../../assets/images/World-map-btn-background.png")}
                 style={styles.cardImage}
@@ -27,8 +27,8 @@ export default function Home() {
               </ImageBackground>
             </Pressable>
           </View>
-          <View>
-            <Pressable onPress={() => router.push("/location-storage")}>
+          <View style={styles.card}>
+            <Pressable style={styles.card} onPress={() => router.push("/location-storage")}>
               <ImageBackground
                 source={require("../../assets/images/Location-btn-background.png")}
                 style={styles.cardImage}

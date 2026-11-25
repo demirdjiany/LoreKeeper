@@ -66,6 +66,8 @@ export const mapStyles = StyleSheet.create({
   },
 
   plus: {
+    includeFontPadding: false,
+    textAlign: "center",
     fontSize: 40,
     fontWeight: "500",
     color: "#80643A",

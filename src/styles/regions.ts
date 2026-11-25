@@ -57,6 +57,7 @@ export const styles = StyleSheet.create({
   },
 
   regionTileTitle: {
+    includeFontPadding: false,
     color: "#E9C985",
     fontFamily: "serif",
     fontSize: 20,
@@ -65,6 +66,8 @@ export const styles = StyleSheet.create({
   },
 
   folderPlus: {
+    includeFontPadding: false,
+    textAlign: "center",
     fontSize: 40,
     fontWeight: "500",
     color: "#80643A",

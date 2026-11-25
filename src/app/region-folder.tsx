@@ -129,7 +129,7 @@ export default function RegionFolder() {
                 style={styles.folderTile}
                 onPress={() => setLocationFormOpen(true)}
               >
-                <Text style={styles.folderPlus}> + </Text>
+                <Text style={styles.folderPlus}>+</Text>
               </Pressable>
             )}
           </View>

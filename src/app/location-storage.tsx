@@ -139,7 +139,7 @@ export default function LocationStorage() {
               style={styles.folderTile}
               onPress={() => setFolderFormOpen(true)}
             >
-              <Text style={styles.folderPlus}> + </Text>
+              <Text style={styles.folderPlus}>+</Text>
             </Pressable>
           </View>
         </View>
