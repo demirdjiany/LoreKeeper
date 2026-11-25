@@ -1,6 +1,12 @@
 import { StyleSheet } from "react-native";
 
 export const mapStyles = StyleSheet.create({
+  screen: {
+    flex: 1,
+    backgroundColor: "#F6F1E6",
+    paddingHorizontal: 8,
+  },
+
   content: {
     flexGrow: 1,
     width: "100%",

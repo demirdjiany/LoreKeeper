@@ -6,7 +6,7 @@ import { z } from "zod";
 
 import FormField, { AuthButton } from "../components/formfield";
 import PageScroll from "../components/page-scroll";
-import { styles } from "../styles/auth";
+import { styles } from "../styles/register";
 
 const registerSchema = z.object({
   email: z.email("Enter a valid email address"),

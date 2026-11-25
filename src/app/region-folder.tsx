@@ -7,8 +7,8 @@ import EditButton from "@/components/edit-button";
 import Header from "../components/header";
 import PageScroll from "../components/page-scroll";
 import { styles as formStyles } from "../styles/auth";
-import { styles } from "../styles/home";
-import { detailStyles } from "../styles/location-details";
+import { styles as headerStyles } from "../styles/header";
+import { styles } from "../styles/regions";
 
 type Location = {
   id: string;
@@ -86,13 +86,13 @@ export default function RegionFolder() {
     <View style={styles.screen}>
       <Header>
         <Pressable onPress={() => router.dismissTo("/location-storage")}>
-          <Text style={styles.navButton}>Regions</Text>
+          <Text style={headerStyles.navButton}>Regions</Text>
         </Pressable>
       </Header>
       <PageScroll>
         <View style={styles.regionsContent}>
-          <View style={detailStyles.titleRow}>
-            <Text style={[styles.regionsTitle, detailStyles.title]}>
+          <View style={styles.titleRow}>
+            <Text style={[styles.regionsTitle, styles.title]}>
               {name || "Region"}
             </Text>
             <EditButton label={editing ? "Done" : "Edit"} onPress={() => setEditing(!editing)} />

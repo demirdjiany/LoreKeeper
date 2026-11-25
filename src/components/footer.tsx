@@ -1,6 +1,6 @@
 import { Text, View } from "react-native";
 
-import { styles } from "../styles/home";
+import { styles } from "../styles/footer";
 
 export default function Footer() {
   return (

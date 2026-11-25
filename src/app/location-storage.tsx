@@ -8,8 +8,8 @@ import Footer from "../components/footer";
 import Header from "../components/header";
 import PageScroll from "../components/page-scroll";
 import { styles as formStyles } from "../styles/auth";
-import { styles } from "../styles/home";
-import { detailStyles } from "../styles/location-details";
+import { styles as headerStyles } from "../styles/header";
+import { styles } from "../styles/regions";
 
 type Folder = {
   id: string;
@@ -95,16 +95,16 @@ export default function LocationStorage() {
     <View style={styles.screen}>
       <Header>
         <Pressable onPress={() => router.dismissTo("/home")}>
-          <Text style={styles.navButton}>Home</Text>
+          <Text style={headerStyles.navButton}>Home</Text>
         </Pressable>
         <Pressable onPress={() => router.dismissTo("/world-map")}>
-          <Text style={styles.navButton}>World Map</Text>
+          <Text style={headerStyles.navButton}>World Map</Text>
         </Pressable>
       </Header>
       <PageScroll>
         <View style={styles.regionsContent}>
-          <View style={detailStyles.titleRow}>
-            <Text style={[styles.regionsTitle, detailStyles.title]}>
+          <View style={styles.titleRow}>
+            <Text style={[styles.regionsTitle, styles.title]}>
               Regions
             </Text>
             <EditButton

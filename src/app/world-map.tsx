@@ -18,7 +18,7 @@ import Animated, {
 import Footer from "../components/footer";
 import Header from "../components/header";
 import PageScroll from "../components/page-scroll";
-import { styles } from "../styles/home";
+import { styles as headerStyles } from "../styles/header";
 import { mapStyles } from "../styles/world-map";
 
 export default function WorldMap() {
@@ -116,13 +116,13 @@ export default function WorldMap() {
   }));
 
   return (
-    <View style={styles.screen}>
+    <View style={mapStyles.screen}>
       <Header>
         <Pressable onPress={() => router.dismissTo("/home")}>
-          <Text style={styles.navButton}>Home</Text>
+          <Text style={headerStyles.navButton}>Home</Text>
         </Pressable>
         <Pressable onPress={() => router.push("/location-storage")}>
-          <Text style={styles.navButton}>Locations</Text>
+          <Text style={headerStyles.navButton}>Locations</Text>
         </Pressable>
       </Header>
       <PageScroll>

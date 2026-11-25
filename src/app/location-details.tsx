@@ -7,7 +7,7 @@ import Footer from "../components/footer";
 import Header from "../components/header";
 import PageScroll from "../components/page-scroll";
 import { styles as formStyles } from "../styles/auth";
-import { styles } from "../styles/home";
+import { styles as headerStyles } from "../styles/header";
 import { detailStyles } from "../styles/location-details";
 
 export default function LocationDetails() {
@@ -74,16 +74,16 @@ export default function LocationDetails() {
   }
 
   return (
-    <View style={styles.screen}>
+    <View style={detailStyles.screen}>
       <Header>
         <Pressable onPress={() => router.back()}>
-          <Text style={styles.navButton}>Back</Text>
+          <Text style={headerStyles.navButton}>Back</Text>
         </Pressable>
       </Header>
       <PageScroll>
-        <View style={styles.regionsContent}>
+        <View style={detailStyles.regionsContent}>
           <View style={detailStyles.titleRow}>
-            <Text style={[styles.regionsTitle, detailStyles.title]}>
+            <Text style={[detailStyles.regionsTitle, detailStyles.title]}>
               {name}
             </Text>
           </View>
