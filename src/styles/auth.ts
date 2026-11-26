@@ -5,6 +5,12 @@ export const styles = StyleSheet.create({
     gap: 4,
   },
 
+  labelRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+  },
+
   label: {
     color: "#252B26",
     fontSize: 15,

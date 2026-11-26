@@ -1,5 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { router, useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { Pressable, Text, TextInput, View } from "react-native";
 
@@ -7,7 +7,6 @@ import Footer from "../components/footer";
 import Header from "../components/header";
 import PageScroll from "../components/page-scroll";
 import { styles as formStyles } from "../styles/auth";
-import { styles as headerStyles } from "../styles/header";
 import { detailStyles } from "../styles/location-details";
 
 export default function LocationDetails() {
@@ -75,11 +74,11 @@ export default function LocationDetails() {
 
   return (
     <View style={detailStyles.screen}>
-      <Header>
-        <Pressable onPress={() => router.back()}>
-          <Text style={headerStyles.navButton}>Back</Text>
-        </Pressable>
-      </Header>
+      <Header
+        backFallback={regionId
+          ? { pathname: "/region-folder", params: { id: regionId } }
+          : "/location-storage"}
+      />
       <PageScroll>
         <View style={detailStyles.regionsContent}>
           <View style={detailStyles.titleRow}>

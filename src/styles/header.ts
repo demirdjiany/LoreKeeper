@@ -3,7 +3,6 @@ import { StyleSheet } from "react-native";
 export const styles = StyleSheet.create({
   header: {
     backgroundColor: "#254D3B",
-    marginHorizontal: -8,
     paddingHorizontal: 8,
     height: 54,
     flexDirection: "row",
@@ -13,6 +12,20 @@ export const styles = StyleSheet.create({
     gap: 4,
     borderBottomWidth: 1,
     borderBottomColor: "#B38A48",
+  },
+
+  insidePaddedScreen: {
+    marginHorizontal: -8,
+  },
+
+  leftAction: {
+    position: "absolute",
+    left: 0,
+    marginLeft: 24,
+    minWidth: 44,
+    minHeight: 44,
+    alignItems: "center",
+    justifyContent: "center",
   },
 
   rightAction: {

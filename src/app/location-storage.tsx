@@ -94,7 +94,7 @@ export default function LocationStorage() {
 
   return (
     <View style={styles.screen}>
-      <Header>
+      <Header backFallback="/home">
         <Pressable onPress={() => router.dismissTo("/home")}>
           <Text style={headerStyles.navButton}>Home</Text>
         </Pressable>

@@ -5,6 +5,7 @@ import { Text, View } from "react-native";
 import { z } from "zod";
 
 import FormField, { AuthButton } from "../components/formfield";
+import Header from "../components/header";
 import PageScroll from "../components/page-scroll";
 import { styles } from "../styles/register";
 
@@ -41,49 +42,55 @@ export default function Register() {
   }
 
   return (
-    <PageScroll>
-      <View style={styles.screen}>
-        <View style={styles.column}>
-          <Text style={styles.title}> Register </Text>
-        </View>
-        <View style={[styles.column, styles.form]}>
-          <FormField
-            label="Email"
-            placeholder="enter your email"
-            value={email}
-            onChangeText={setEmail}
-          />
-          <FormField
-            label="Password"
-            placeholder="enter your password"
-            secureTextEntry={true}
-            value={password}
-            onChangeText={setPassword}
-          />
-          <FormField
-            label="Confirm Password"
-            placeholder="re-enter your password"
-            secureTextEntry={true}
-            value={confirmPassword}
-            onChangeText={setConfirmPassword}
-          />
-          <View>
-            <AuthButton label="Create Account" onPress={handleRegister} />
-            {errorMessage !== "" && (
-              <Text style={styles.errorText}>{errorMessage}</Text>
-            )}
+    <>
+      <Header backTo="/" insidePaddedScreen={false} />
+      <PageScroll>
+        <View style={styles.screen}>
+          <View style={styles.column}>
+            <Text style={styles.title}> Register </Text>
+          </View>
+          <View style={[styles.column, styles.form]}>
+            <FormField
+              label="Email"
+              icon="mail-outline"
+              placeholder="enter your email"
+              value={email}
+              onChangeText={setEmail}
+            />
+            <FormField
+              label="Password"
+              icon="lock-closed-outline"
+              placeholder="enter your password"
+              secureTextEntry={true}
+              value={password}
+              onChangeText={setPassword}
+            />
+            <FormField
+              label="Confirm Password"
+              icon="lock-closed-outline"
+              placeholder="re-enter your password"
+              secureTextEntry={true}
+              value={confirmPassword}
+              onChangeText={setConfirmPassword}
+            />
+            <View>
+              <AuthButton label="Create Account" onPress={handleRegister} />
+              {errorMessage !== "" && (
+                <Text style={styles.errorText}>{errorMessage}</Text>
+              )}
+            </View>
+          </View>
+          <View style={styles.column}>
+            <Text style={styles.footer}>
+              if you already have an account{" "}
+              <Link href="./login" style={styles.link}>
+                {" "}
+                log in{" "}
+              </Link>
+            </Text>
           </View>
         </View>
-        <View style={styles.column}>
-          <Text style={styles.footer}>
-            if you already have an account{" "}
-            <Link href="./login" style={styles.link}>
-              {" "}
-              log in{" "}
-            </Link>
-          </Text>
-        </View>
-      </View>
-    </PageScroll>
+      </PageScroll>
+    </>
   );
 }

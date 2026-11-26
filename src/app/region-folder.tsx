@@ -85,7 +85,7 @@ export default function RegionFolder() {
 
   return (
     <View style={styles.screen}>
-      <Header>
+      <Header backFallback="/location-storage">
         <Pressable onPress={() => router.dismissTo("/location-storage")}>
           <Text style={headerStyles.navButton}>Regions</Text>
         </Pressable>
