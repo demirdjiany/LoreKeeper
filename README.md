@@ -1,56 +1,57 @@
-# Welcome to your Expo app 👋
+﻿# Lorekeeper
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Lorekeeper helps fantasy writers organize their world maps, group locations into regions, and keep lore for each location.
 
-## Get started
+## Mock login credentials
 
-1. Install dependencies
+Choose **Login** on the welcome screen and enter the demo account details.
 
-   ```bash
-   npm install
-   ```
+- Email: `yervant@gmail.com`
+- Password: `potato`
 
-2. Start the app
+## Setup and testing
 
-   ```bash
-   npx expo start
-   ```
+From the project folder, install the dependencies and start Expo:
 
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```sh
+npm install
+npx expo start
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+To open Lorekeeper on an Android phone, connect the phone and computer to the same Wi-Fi network and scan the terminal's QR code with Expo Go. To use an Android emulator, start the emulator and press `a` in the Expo terminal.
 
-### Other setup steps
+Lorekeeper was tested with Expo Go on an Android phone and an Android emulator.
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+## Implemented features
 
-## Learn more
+- Sign in with the demo account, open World Map or Locations from World Overview, and log out from the header.
+- Add a map from the device gallery, open it fullscreen, drag to explore it, and confirm before removing it.
+- Create region folders and add locations inside them. Rename regions and locations or delete them after confirmation.
+- Search regions by name or search locations within a region. The app shows a hint when a collection is empty and a message when a search has no matches.
+- Open a location to write, edit, and save its lore. Maps, regions, locations, and lore are stored locally and restored when the app reopens.
 
-To learn more about developing your project with Expo, look at the following resources:
+## Known limitations
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+- Registration saves the entered email address on the device. Login accepts only the predefined demo credentials listed above, including after registration.
+- Maps, regions, locations, and lore stay on the device where they were created. Opening Lorekeeper on another phone or emulator starts a separate local collection.
 
-## Join the community
+## Dependencies
 
-Join our community of developers creating universal apps.
+Running `npm install` installs all packages listed in [package.json](./package.json), including the Ionicons used by the app. [package-lock.json](./package-lock.json) records the resolved versions.
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+- **Icons:** `@expo/vector-icons` supplies Ionicons for the Back button and form labels.
+- **Navigation:** `expo-router` handles navigation between screens.
+- **Local storage:** `@react-native-async-storage/async-storage` saves regions, locations, and lore between sessions.
+- **Form validation:** `zod` checks login details and names entered in forms.
+- **World maps:** `expo-image-picker`, `expo-file-system`, and `expo-image` let users choose, store, and display maps. `react-native-gesture-handler` and `react-native-reanimated` support dragging the fullscreen map.
+
+## AI assistance
+
+- The UI was done by the Codex, very minimal interference from me in editing the code (a few lines), but I did guide it into what I wanted.
+- The AI assisted in teaching me how to use imports that we didn't cover in class, or parts that I could not recall.
+- I used Codex to adapt features I had already implemented on one screen for use on another, such as location search. Codex also helped implement the shared Back button navigation and Zod validation for region and location names.
+- Codex helped draft parts of this read me.
+
+## Submitted version
+
+The project ZIP matches the commit tagged [project-1-submission](https://github.com/demirdjiany/LoreKeeper/tree/project-1-submission).
