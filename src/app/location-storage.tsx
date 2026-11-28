@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Modal, Pressable, Text, TextInput, View } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 
+import { nameSchema } from "@/validation/name";
 import EditButton from "@/components/edit-button";
 import SearchBar from "@/components/search-bar";
 import Footer from "../components/footer";
@@ -54,8 +55,17 @@ export default function LocationStorage() {
   }
 
   async function saveFolder() {
-    const name = folderName.trim();
-    if (busy || (!confirmRemove && name === "")) return;
+    if (busy) return;
+
+    let name = folderName;
+    if (!(selected && confirmRemove)) {
+      const result = nameSchema.safeParse(name);
+      if (!result.success) {
+        setError(result.error.issues[0].message);
+        return;
+      }
+      name = result.data;
+    }
 
     setBusy(true);
     setError("");
@@ -208,7 +218,7 @@ export default function LocationStorage() {
                     styles.dialogAction,
                     confirmRemove && styles.confirmRemoveButton,
                   ]}
-                  disabled={busy || (!confirmRemove && !folderName.trim())}
+                  disabled={busy}
                   onPress={saveFolder}
                 >
                   <Text style={formStyles.buttonLabel}>

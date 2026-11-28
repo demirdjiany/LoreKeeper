@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { Modal, Pressable, Text, TextInput, View } from "react-native";
 
 import SearchBar from "@/components/search-bar";
+import { nameSchema } from "@/validation/name";
 import EditButton from "@/components/edit-button";
 import Header from "../components/header";
 import PageScroll from "../components/page-scroll";
@@ -52,10 +53,16 @@ export default function RegionFolder() {
   }, [storageKey]);
 
   async function saveLocation() {
-    const name = locationName.trim();
+    if (busy) return;
 
-    if (busy || (!confirmRemove && name === "")) {
-      return;
+    let name = locationName;
+    if (!(selected && confirmRemove)) {
+      const result = nameSchema.safeParse(name);
+      if (!result.success) {
+        setError(result.error.issues[0].message);
+        return;
+      }
+      name = result.data;
     }
 
     setBusy(true);
@@ -191,7 +198,7 @@ export default function RegionFolder() {
                     styles.dialogAction,
                     confirmRemove && styles.confirmRemoveButton,
                   ]}
-                  disabled={busy || (!confirmRemove && !locationName.trim())}
+                  disabled={busy}
                   onPress={saveLocation}
                 >
                   <Text style={formStyles.buttonLabel}>
