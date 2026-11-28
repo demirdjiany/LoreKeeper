@@ -121,7 +121,16 @@ export default function RegionFolder() {
           {query !== "" && filteredLocations.length === 0 && (
             <Text>No locations match your search.</Text>
           )}
-          {editing && <Text>Choose a location to rename or remove.</Text>}
+          {query === "" && locations.length === 0 && (
+            <Text>
+              {editing
+                ? "No locations yet. Tap Done, then + to add your first location."
+                : "No locations yet. Tap + to add your first location."}
+            </Text>
+          )}
+          {editing && filteredLocations.length > 0 && (
+            <Text>Choose a location to rename or remove.</Text>
+          )}
           <View style={styles.folderGrid}>
             {filteredLocations.map((location) => (
               <Pressable

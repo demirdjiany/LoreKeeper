@@ -4,9 +4,9 @@ import { useEffect, useState } from "react";
 import { Modal, Pressable, Text, TextInput, View } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 
-import { nameSchema } from "@/validation/name";
 import EditButton from "@/components/edit-button";
 import SearchBar from "@/components/search-bar";
+import { nameSchema } from "@/validation/name";
 import Footer from "../components/footer";
 import Header from "../components/header";
 import PageScroll from "../components/page-scroll";
@@ -136,6 +136,9 @@ export default function LocationStorage() {
           />
           {query !== "" && filteredFolders.length === 0 && (
             <Text>No regions match your search.</Text>
+          )}
+          {query === "" && folders.length === 0 && (
+            <Text>No regions yet. Tap + to create your first region</Text>
           )}
           {editing && <Text>Choose a region to rename or remove.</Text>}
           <View style={styles.folderGrid}>
