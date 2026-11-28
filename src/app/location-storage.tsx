@@ -1,10 +1,11 @@
-import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { Modal, Pressable, Text, TextInput, View } from "react-native";
+import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 
 import EditButton from "@/components/edit-button";
+import SearchBar from "@/components/search-bar";
 import Footer from "../components/footer";
 import Header from "../components/header";
 import PageScroll from "../components/page-scroll";
@@ -21,6 +22,7 @@ export default function LocationStorage() {
   const [isFolderFormOpen, setFolderFormOpen] = useState(false);
   const [folderName, setFolderName] = useState("");
   const [folders, setFolders] = useState<Folder[]>([]);
+  const [searchValue, setSearchValue] = useState("");
 
   const [editing, setEditing] = useState(false);
   const [selected, setSelected] = useState<Folder | null>(null);
@@ -92,6 +94,12 @@ export default function LocationStorage() {
     }
   }
 
+  const query = searchValue.trim().toLowerCase();
+
+  const filteredFolders = folders.filter((folder) => {
+    return folder.name.toLowerCase().includes(query);
+  });
+
   return (
     <View style={styles.screen}>
       <Header backFallback="/home">
@@ -105,17 +113,23 @@ export default function LocationStorage() {
       <PageScroll>
         <View style={styles.regionsContent}>
           <View style={styles.titleRow}>
-            <Text style={[styles.regionsTitle, styles.title]}>
-              Regions
-            </Text>
+            <Text style={[styles.regionsTitle, styles.title]}>Regions</Text>
             <EditButton
               label={editing ? "Done" : "Edit"}
               onPress={() => setEditing(!editing)}
             />
           </View>
+          <SearchBar
+            text="regions"
+            searchValue={searchValue}
+            onChangeText={setSearchValue}
+          />
+          {query !== "" && filteredFolders.length === 0 && (
+            <Text>No regions match your search.</Text>
+          )}
           {editing && <Text>Choose a region to rename or remove.</Text>}
           <View style={styles.folderGrid}>
-            {folders.map((folder) => (
+            {filteredFolders.map((folder) => (
               <Pressable
                 key={folder.id}
                 style={[styles.folderTile, styles.regionTile]}
@@ -158,10 +172,16 @@ export default function LocationStorage() {
           <SafeAreaView style={styles.folderBackdrop}>
             <View style={styles.folderDialog}>
               <Text style={styles.dialogTitle}>
-                {confirmRemove ? "Remove Folder?" : selected ? "Rename Folder" : "Create Folder"}
+                {confirmRemove
+                  ? "Remove Folder?"
+                  : selected
+                    ? "Rename Folder"
+                    : "Create Folder"}
               </Text>
               {selected && confirmRemove ? (
-                <Text style={styles.removeFolderMessage}>Remove {selected.name} and all its locations and lore?</Text>
+                <Text style={styles.removeFolderMessage}>
+                  Remove {selected.name} and all its locations and lore?
+                </Text>
               ) : (
                 <TextInput
                   editable={!busy}
@@ -171,7 +191,9 @@ export default function LocationStorage() {
                   onChangeText={setFolderName}
                 />
               )}
-              {error !== "" && <Text style={formStyles.errorText}>{error}</Text>}
+              {error !== "" && (
+                <Text style={formStyles.errorText}>{error}</Text>
+              )}
               <View style={styles.dialogActions}>
                 <Pressable
                   style={[formStyles.button, styles.dialogAction]}
@@ -200,7 +222,11 @@ export default function LocationStorage() {
                   disabled={busy}
                   onPress={() => setConfirmRemove(true)}
                 >
-                  <Text style={[formStyles.buttonLabel, styles.removeFolderLabel]}>Remove folder</Text>
+                  <Text
+                    style={[formStyles.buttonLabel, styles.removeFolderLabel]}
+                  >
+                    Remove folder
+                  </Text>
                 </Pressable>
               )}
             </View>

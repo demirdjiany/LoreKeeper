@@ -4,6 +4,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { Modal, Pressable, Text, TextInput, View } from "react-native";
 
+import SearchBar from "@/components/search-bar";
 import EditButton from "@/components/edit-button";
 import Header from "../components/header";
 import PageScroll from "../components/page-scroll";
@@ -23,6 +24,7 @@ export default function RegionFolder() {
   const [isLocationFormOpen, setLocationFormOpen] = useState(false);
   const [locationName, setLocationName] = useState("");
   const [locations, setLocations] = useState<Location[]>([]);
+  const [searchValue, setSearchValue] = useState("");
 
   const [editing, setEditing] = useState(false);
   const [selected, setSelected] = useState<Location | null>(null);
@@ -83,6 +85,12 @@ export default function RegionFolder() {
     }
   }
 
+  const query = searchValue.trim().toLowerCase();
+
+  const filteredLocations = locations.filter((location) => {
+    return location.name.toLowerCase().includes(query);
+  });
+
   return (
     <View style={styles.screen}>
       <Header backFallback="/location-storage">
@@ -98,9 +106,17 @@ export default function RegionFolder() {
             </Text>
             <EditButton label={editing ? "Done" : "Edit"} onPress={() => setEditing(!editing)} />
           </View>
+          <SearchBar
+            text="locations"
+            searchValue={searchValue}
+            onChangeText={setSearchValue}
+          />
+          {query !== "" && filteredLocations.length === 0 && (
+            <Text>No locations match your search.</Text>
+          )}
           {editing && <Text>Choose a location to rename or remove.</Text>}
           <View style={styles.folderGrid}>
-            {locations.map((location) => (
+            {filteredLocations.map((location) => (
               <Pressable
                 key={location.id}
                 style={[styles.folderTile, styles.regionTile]}
