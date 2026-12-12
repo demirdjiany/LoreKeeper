@@ -1,10 +1,14 @@
 import express from "express";
+import { prisma } from "./prisma.js";
 
 const app = express();
 
-app.get("/health", (req, res) => {
+app.get("/health", async (req, res) => {
+  const userCount = await prisma.user.count();
+
   res.json({
     message: "Hello world",
+    userCount,
   });
 });
 

@@ -64,3 +64,6 @@ coverage/
 
 # Local project instructions
 /AGENTS.md
+
+# Generated Prisma Client
+/backend/generated/
