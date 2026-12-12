@@ -6,3 +6,38 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+model User {
+  id String @id @default(uuid())
+  email String @unique
+  passwordHash String
+  createdAt DateTime @default(now())
+  regions Region[]
+  worldMaps WorldMap[]
+}
+
+model Region {
+  id String @id @default(uuid())
+  name String
+  createdAt DateTime @default(now())
+  userId String
+  user User @relation(fields: [userId], references: [id])
+  locations Location[]
+}
+
+model Location {
+  id String @id @default(uuid())
+  name String
+  lore String?
+  createdAt DateTime @default(now())
+  regionId String
+  region Region @relation(fields: [regionId], references: [id])
+}
+
+model WorldMap {
+  id String @id @default(uuid())
+  imagePath String
+  createdAt DateTime @default(now())
+  userId String
+  user User @relation(fields: [userId], references: [id])
+}
