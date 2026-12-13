@@ -1,10 +1,57 @@
+import bcrypt from "bcrypt";
 import express from "express";
 import { z } from "zod";
+import { prisma } from "../prisma.js";
 
 const router = express.Router();
+
 const registerSchema = z.object({
   email: z.string().trim().toLowerCase().pipe(z.email("Enter a valid email")),
   password: z.string().min(8, "Password must be at least 8 characters"),
+});
+
+router.post("/register", async (req, res) => {
+  const result = registerSchema.safeParse(req.body);
+
+  if (!result.success) {
+    return res.status(400).json({
+      message: result.error.issues[0].message,
+    });
+  }
+
+  //checks if email already used
+  const existingUser = await prisma.user.findUnique({
+    where: {
+      email: result.data.email,
+    },
+  });
+
+  if (existingUser) {
+    return res.status(409).json({
+      message: "Email already registered",
+    });
+  }
+
+  //hashes password
+  const password = result.data.password;
+  const passwordHash = await bcrypt.hash(password, 12);
+
+  //create a new user and store it in the database
+  const newUser = await prisma.user.create({
+    data: {
+      email: result.data.email,
+      passwordHash: passwordHash,
+    },
+    select: {
+      id: true,
+      email: true,
+    },
+  });
+
+  return res.status(201).json({
+    message: "Account created successfully",
+    user: newUser,
+  });
 });
 
 export default router;
