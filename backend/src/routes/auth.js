@@ -98,6 +98,16 @@ router.post("/login", async (req, res) => {
   const token = jwt.sign({ userId: existingUser.id }, process.env.JWT_SECRET, {
     expiresIn: "1hr",
   });
+
+  //returning the userInfo to the frontend
+  return res.status(200).json({
+    message: "Login successful",
+    token: token,
+    user: {
+      id: existingUser.id,
+      email: existingUser.email,
+    },
+  });
 });
 
 export default router;
