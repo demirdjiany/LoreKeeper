@@ -1,4 +1,3 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Link, router } from "expo-router";
 import { useState } from "react";
 import { Text, View } from "react-native";
@@ -11,7 +10,7 @@ import { styles } from "../styles/register";
 
 const registerSchema = z.object({
   email: z.email("Enter a valid email address"),
-  password: z.string().min(1, "Enter your password"),
+  password: z.string().min(8, "Password must be at least 8 characters"),
 });
 
 export default function Register() {
@@ -33,7 +32,25 @@ export default function Register() {
     }
 
     try {
-      await AsyncStorage.setItem("profileEmail", result.data.email);
+      const url = `${process.env.EXPO_PUBLIC_API_URL}/auth/register`;
+
+      //sends the registered user data to the backend
+      const response = await fetch(url, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(result.data),
+      });
+
+      //waits for a response and checks if it's successful
+      const data = await response.json();
+
+      if (!response.ok) {
+        setErrorMessage(data.message);
+        return;
+      }
+
       setErrorMessage("");
       router.replace("/login");
     } catch {
