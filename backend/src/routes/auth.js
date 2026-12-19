@@ -1,5 +1,6 @@
 import bcrypt from "bcrypt";
 import express from "express";
+import jwt from "jsonwebtoken";
 import { z } from "zod";
 import { prisma } from "../prisma.js";
 
@@ -92,6 +93,11 @@ router.post("/login", async (req, res) => {
       message: "Invalid email or password",
     });
   }
+
+  //JWT token
+  const token = jwt.sign({ userId: existingUser.id }, process.env.JWT_SECRET, {
+    expiresIn: "1hr",
+  });
 });
 
 export default router;
