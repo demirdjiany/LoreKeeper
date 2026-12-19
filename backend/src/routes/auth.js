@@ -2,6 +2,7 @@ import bcrypt from "bcrypt";
 import express from "express";
 import jwt from "jsonwebtoken";
 import { z } from "zod";
+import authenticateToken from "../middleware/auth.js";
 import { prisma } from "../prisma.js";
 
 const router = express.Router();
@@ -108,6 +109,33 @@ router.post("/login", async (req, res) => {
       email: existingUser.email,
     },
   });
+});
+
+router.get("/me", authenticateToken, async (req, res) => {
+  //get the user from prisma
+  const user = await prisma.user.findUnique({
+    where: {
+      id: req.userId,
+    },
+    select: {
+      id: true,
+      email: true,
+      createdAt: true,
+    },
+  });
+
+  //validate the user
+  if (!user) {
+    return res.status(404).json({
+      message: "User not found",
+    });
+  }
+
+  if (user) {
+    return res.status(200).json({
+      user: user,
+    });
+  }
 });
 
 export default router;
