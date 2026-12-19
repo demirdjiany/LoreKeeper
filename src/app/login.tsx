@@ -14,11 +14,6 @@ const loginSchema = z.object({
   password: z.string().min(1, "Enter your password"),
 });
 
-const testAccount = {
-  email: "yervant@gmail.com",
-  password: "potato",
-};
-
 export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -32,23 +27,32 @@ export default function Login() {
       return;
     }
 
-    if (result.data.email !== testAccount.email) {
-      setErrorMessage("Incorrect email or password");
-      return;
-    }
-
-    if (result.data.password !== testAccount.password) {
-      setErrorMessage("Incorrect email or password");
-      return;
-    }
-
     if (!session) {
       setErrorMessage("Session unavailable. Please reopen the app");
       return;
     }
 
     try {
-      await session.login();
+      const url = `${process.env.EXPO_PUBLIC_API_URL}/auth/login`;
+
+      //sends the user login info to the backend
+      const response = await fetch(url, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(result.data),
+      });
+
+      //waits for a response and checks if it's successful
+      const data = await response.json();
+
+      if (!response.ok) {
+        setErrorMessage(data.message);
+        return;
+      }
+
+      await session.login(data.token);
     } catch {
       setErrorMessage("Could not save your login. Please try again");
     }

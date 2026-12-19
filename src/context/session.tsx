@@ -1,9 +1,9 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import * as SecureStore from "expo-secure-store";
 import { createContext, ReactNode, useEffect, useState } from "react";
 
 type Session = {
   isLoggedIn: boolean;
-  login: () => Promise<void>;
+  login: (token: string) => Promise<void>;
   logout: () => Promise<void>;
 };
 
@@ -16,8 +16,29 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     async function loadSession() {
       try {
-        const storedLogin = await AsyncStorage.getItem("isLoggedIn");
-        setIsLoggedIn(storedLogin === "true");
+        //gets the token to check if the user is logged in
+        const token = await SecureStore.getItemAsync("token");
+
+        if (!token) {
+          setIsLoggedIn(false);
+          return;
+        }
+
+        const url = `${process.env.EXPO_PUBLIC_API_URL}/auth/me`;
+
+        //Verifies the stored token with the backend
+        const response = await fetch(url, {
+          method: "GET",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+
+        if (response.ok) {
+          setIsLoggedIn(true);
+        } else if (response.status === 401 || response.status === 404) {
+          await logout();
+        }
       } catch (error) {
         console.warn("Could not load the session", error);
       } finally {
@@ -28,13 +49,13 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     loadSession();
   }, []);
 
-  async function login() {
-    await AsyncStorage.setItem("isLoggedIn", "true");
+  async function login(token: string) {
+    await SecureStore.setItemAsync("token", token);
     setIsLoggedIn(true);
   }
 
   async function logout() {
-    await AsyncStorage.removeItem("isLoggedIn");
+    await SecureStore.deleteItemAsync("token");
     setIsLoggedIn(false);
   }
 
