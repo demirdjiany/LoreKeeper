@@ -10,6 +10,11 @@ const registerSchema = z.object({
   password: z.string().min(8, "Password must be at least 8 characters"),
 });
 
+const loginSchema = z.object({
+  email: z.string().trim().toLowerCase().pipe(z.email("Enter a valid email")),
+  password: z.string().min(1, "Enter your password"),
+});
+
 router.post("/register", async (req, res) => {
   const result = registerSchema.safeParse(req.body);
 
@@ -52,6 +57,41 @@ router.post("/register", async (req, res) => {
     message: "Account created successfully",
     user: newUser,
   });
+});
+
+router.post("/login", async (req, res) => {
+  const result = loginSchema.safeParse(req.body);
+
+  if (!result.success) {
+    return res.status(400).json({
+      message: result.error.issues[0].message,
+    });
+  }
+
+  //checks for an existing user
+  const existingUser = await prisma.user.findUnique({
+    where: {
+      email: result.data.email,
+    },
+  });
+
+  if (!existingUser) {
+    return res.status(401).json({
+      message: "Invalid email or password",
+    });
+  }
+
+  //checks for valid password
+  const plainPassword = result.data.password;
+  const hashedPassword = existingUser.passwordHash;
+
+  const passwordMatch = await bcrypt.compare(plainPassword, hashedPassword);
+
+  if (!passwordMatch) {
+    return res.status(401).json({
+      message: "Invalid email or password",
+    });
+  }
 });
 
 export default router;
