@@ -1,5 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { router } from "expo-router";
+import * as SecureStore from "expo-secure-store";
 import { useEffect, useState } from "react";
 import { Modal, Pressable, Text, TextInput, View } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
@@ -33,12 +34,32 @@ export default function LocationStorage() {
 
   useEffect(() => {
     async function loadFolders() {
-      const storedFolders = await AsyncStorage.getItem("folders");
-      if (!storedFolders) {
+      const token = await SecureStore.getItemAsync("token");
+
+      //check if token exists
+      if (!token) {
         return;
       }
 
-      setFolders(JSON.parse(storedFolders));
+      const url = `${process.env.EXPO_PUBLIC_API_URL}/regions`;
+
+      //gets the authenticated users regions
+      const response = await fetch(url, {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      const data = await response.json();
+
+      //validates the response
+      if (!response.ok) {
+        console.warn(data.message);
+        return;
+      }
+
+      setFolders(data.regions);
     }
 
     loadFolders().catch((error) => {
@@ -70,16 +91,57 @@ export default function LocationStorage() {
     setBusy(true);
     setError("");
     try {
+      const token = await SecureStore.getItemAsync("token");
+
+      //checks if token exists
+      if (!token) {
+        return;
+      }
+
+      const url = `${process.env.EXPO_PUBLIC_API_URL}/regions`;
       let updatedFolders: Folder[];
       let keysToRemove: string[] = [];
 
       if (selected && confirmRemove) {
+        //deletes region from the database
+        const result = await fetch(`${url}/${selected.id}`, {
+          method: "DELETE",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+
+        const data = await result.json();
+        //validate the result
+        if (!result.ok) {
+          setError(data.message);
+          return;
+        }
+
         const lorePrefix = `lore:${selected.id}:`;
         const keys = await AsyncStorage.getAllKeys();
         keysToRemove = keys.filter((key) => key.startsWith(lorePrefix));
         keysToRemove.push(`locations:${selected.id}`);
         updatedFolders = folders.filter((folder) => folder.id !== selected.id);
       } else if (selected) {
+        //update the folder
+        const result = await fetch(`${url}/${selected.id}`, {
+          method: "PATCH",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ name }),
+        });
+
+        const data = await result.json();
+
+        //validates the result
+        if (!result.ok) {
+          setError(data.message);
+          return;
+        }
+
         updatedFolders = folders.map((folder) => {
           if (folder.id === selected.id) {
             return { ...folder, name };
@@ -87,11 +149,28 @@ export default function LocationStorage() {
           return folder;
         });
       } else {
-        const newFolder = { id: Date.now().toString(), name };
-        updatedFolders = [...folders, newFolder];
+        // creating new folders
+        const result = await fetch(url, {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ name }),
+        });
+
+        const data = await result.json();
+
+        //validates the response
+        if (!result.ok) {
+          setError(data.message);
+          return;
+        }
+
+        //stores the updated folders
+        updatedFolders = [...folders, data.region];
       }
 
-      await AsyncStorage.setItem("folders", JSON.stringify(updatedFolders));
       setFolders(updatedFolders);
       if (keysToRemove.length > 0) {
         await AsyncStorage.multiRemove(keysToRemove);

@@ -43,6 +43,9 @@ router.get("/", async (req, res) => {
     where: {
       userId: req.userId,
     },
+    orderBy: {
+      createdAt: "asc",
+    },
   });
 
   return res.status(200).json({
