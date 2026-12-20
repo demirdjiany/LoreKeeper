@@ -32,7 +32,7 @@ model Location {
   lore String?
   createdAt DateTime @default(now())
   regionId String
-  region Region @relation(fields: [regionId], references: [id])
+  region Region @relation(fields: [regionId], references: [id], onDelete: Cascade)
 }
 
 model WorldMap {

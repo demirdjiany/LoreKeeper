@@ -60,6 +60,7 @@ router.patch("/:id", async (req, res) => {
     });
   }
 
+  //get updated region name
   const updatedRegion = await prisma.region.updateMany({
     where: {
       id: req.params.id,
@@ -70,6 +71,7 @@ router.patch("/:id", async (req, res) => {
     },
   });
 
+  //validate the update
   if (updatedRegion.count === 0) {
     return res.status(404).json({
       message: "region not found",
@@ -78,6 +80,27 @@ router.patch("/:id", async (req, res) => {
 
   return res.status(200).json({
     message: "region renamed successfully",
+  });
+});
+
+router.delete("/:id", async (req, res) => {
+  //delete regions (and locations if they are in it)
+  const deletedRegion = await prisma.region.deleteMany({
+    where: {
+      id: req.params.id,
+      userId: req.userId,
+    },
+  });
+
+  //validate the delete
+  if (deletedRegion.count === 0) {
+    return res.status(404).json({
+      message: "region not found",
+    });
+  }
+
+  return res.status(200).json({
+    message: "region successfully deleted",
   });
 });
 
