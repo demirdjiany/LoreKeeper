@@ -37,4 +37,48 @@ router.post("/", async (req, res) => {
   });
 });
 
+router.get("/", async (req, res) => {
+  //get the users regions from the database
+  const regions = await prisma.region.findMany({
+    where: {
+      userId: req.userId,
+    },
+  });
+
+  return res.status(200).json({
+    regions: regions,
+  });
+});
+
+router.patch("/:id", async (req, res) => {
+  const result = regionSchema.safeParse(req.body);
+
+  //validates the result
+  if (!result.success) {
+    return res.status(400).json({
+      message: result.error.issues[0].message,
+    });
+  }
+
+  const updatedRegion = await prisma.region.updateMany({
+    where: {
+      id: req.params.id,
+      userId: req.userId,
+    },
+    data: {
+      name: result.data.name,
+    },
+  });
+
+  if (updatedRegion.count === 0) {
+    return res.status(404).json({
+      message: "region not found",
+    });
+  }
+
+  return res.status(200).json({
+    message: "region renamed successfully",
+  });
+});
+
 export default router;
