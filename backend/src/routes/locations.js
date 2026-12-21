@@ -96,4 +96,39 @@ router.get("/region/:regionId", async (req, res) => {
   });
 });
 
+router.patch("/:id", async (req, res) => {
+  const result = renameSchema.safeParse(req.body);
+
+  //validates the result
+  if (!result.success) {
+    return res.status(400).json({
+      message: result.error.issues[0].message,
+    });
+  }
+
+  //updates location name
+  const updatedLocation = await prisma.location.updateMany({
+    where: {
+      id: req.params.id,
+      region: {
+        userId: req.userId,
+      },
+    },
+    data: {
+      name: result.data.name,
+    },
+  });
+
+  //validates if it was successfull
+  if (updatedLocation.count === 0) {
+    return res.status(404).json({
+      message: "Failed to update location",
+    });
+  }
+
+  return res.status(200).json({
+    message: "successfully updated location",
+  });
+});
+
 export default router;
