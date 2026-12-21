@@ -131,4 +131,27 @@ router.patch("/:id", async (req, res) => {
   });
 });
 
+router.delete("/:id", async (req, res) => {
+  //delete location in the database
+  const deletedLocation = await prisma.location.deleteMany({
+    where: {
+      id: req.params.id,
+      region: {
+        userId: req.userId,
+      },
+    },
+  });
+
+  //validates the delete was successfull
+  if (deletedLocation.count === 0) {
+    return res.status(404).json({
+      message: "failed to delete location",
+    });
+  }
+
+  return res.status(200).json({
+    message: "successfully deleted location",
+  });
+});
+
 export default router;
