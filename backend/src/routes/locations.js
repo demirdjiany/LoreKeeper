@@ -154,4 +154,27 @@ router.delete("/:id", async (req, res) => {
   });
 });
 
+router.get("/:id", async (req, res) => {
+  //returns the selected location from the database
+  const location = await prisma.location.findFirst({
+    where: {
+      id: req.params.id,
+      region: {
+        userId: req.userId,
+      },
+    },
+  });
+
+  //checks if a location exists
+  if (!location) {
+    return res.status(404).json({
+      message: "Location not found",
+    });
+  }
+
+  return res.status(200).json({
+    location: location,
+  });
+});
+
 export default router;
