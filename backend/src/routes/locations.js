@@ -16,6 +16,10 @@ const renameSchema = z.object({
   name: z.string().trim().min(1, "Enter a location name"),
 });
 
+const loreSchema = z.object({
+  lore: z.string(),
+});
+
 router.post("/", async (req, res) => {
   const result = locationSchema.safeParse(req.body);
 
@@ -174,6 +178,41 @@ router.get("/:id", async (req, res) => {
 
   return res.status(200).json({
     location: location,
+  });
+});
+
+router.patch("/:id/lore", async (req, res) => {
+  const result = loreSchema.safeParse(req.body);
+
+  //validates result
+  if (!result.success) {
+    return res.status(400).json({
+      message: result.error.issues[0].message,
+    });
+  }
+
+  //update the lore
+  const updatedLore = await prisma.location.updateMany({
+    where: {
+      id: req.params.id,
+      region: {
+        userId: req.userId,
+      },
+    },
+    data: {
+      lore: result.data.lore,
+    },
+  });
+
+  //checks if the lore was updated
+  if (updatedLore.count === 0) {
+    return res.status(404).json({
+      message: "failed to update the lore",
+    });
+  }
+
+  return res.status(200).json({
+    message: "successfully updated the lore",
   });
 });
 
