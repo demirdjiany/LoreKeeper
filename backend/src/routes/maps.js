@@ -86,4 +86,88 @@ router.post("/", upload.single("image"), async (req, res) => {
   });
 });
 
+router.get("/", async (req, res) => {
+  //get the users maps
+  const maps = await prisma.worldMap.findMany({
+    where: {
+      userId: req.userId,
+    },
+    orderBy: {
+      createdAt: "asc",
+    },
+  });
+
+  //checks if maps were found
+  if (maps.length === 0) {
+    return res.status(200).json({
+      maps: maps,
+    });
+  }
+
+  const paths = maps.map((map) => map.imagePath);
+
+  //retrieve the image
+  const { data, error } = await supabase.storage
+    .from("world-maps")
+    .createSignedUrls(paths, 3600);
+
+  //checks for an error
+  if (error) {
+    return res.status(500).json({
+      message: "failed to retrieve world map",
+    });
+  }
+
+  const mapsWithUrls = maps.map((map) => {
+    const signedMap = data.find((item) => item.path === map.imagePath);
+
+    return {
+      id: map.id,
+      uri: signedMap?.signedUrl,
+      width: map.width,
+      height: map.height,
+    };
+  });
+
+  return res.status(200).json({
+    maps: mapsWithUrls.filter((map) => map.uri),
+  });
+});
+
+router.delete("/:id", async (req, res) => {
+  //gets the map to delete
+  const map = await prisma.worldMap.findFirst({
+    where: {
+      id: req.params.id,
+      userId: req.userId,
+    },
+  });
+
+  if (!map) {
+    return res.status(404).json({
+      message: "map doesn't exist",
+    });
+  }
+
+  const deleteMap = await supabase.storage
+    .from("world-maps")
+    .remove([map.imagePath]);
+
+  if (deleteMap.error) {
+    return res.status(500).json({
+      message: "failed to delete map",
+    });
+  }
+
+  await prisma.worldMap.delete({
+    where: {
+      id: map.id,
+    },
+  });
+
+  return res.status(200).json({
+    message: "world map successfully deleted",
+  });
+});
+
 export default router;
