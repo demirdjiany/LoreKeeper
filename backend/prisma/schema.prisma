@@ -38,6 +38,8 @@ model Location {
 model WorldMap {
   id String @id @default(uuid())
   imagePath String
+  width  Int
+  height Int
   createdAt DateTime @default(now())
   userId String
   user User @relation(fields: [userId], references: [id])
