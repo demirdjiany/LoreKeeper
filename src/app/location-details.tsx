@@ -1,5 +1,5 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useLocalSearchParams } from "expo-router";
+import * as SecureStore from "expo-secure-store";
 import { useEffect, useState } from "react";
 import { Pressable, Text, TextInput, View } from "react-native";
 
@@ -35,14 +35,40 @@ export default function LocationDetails() {
         return;
       }
 
-      const storedLore = await AsyncStorage.getItem(storageKey);
+      const token = await SecureStore.getItemAsync("token");
+
+      //check if token exists
+      if (!token) {
+        return;
+      }
+
+      const url = `${process.env.EXPO_PUBLIC_API_URL}/locations/${locationId}`;
+
+      //gets the locations detail
+      const result = await fetch(url, {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      const data = await result.json();
+
       if (!open) return;
 
-      if (storedLore === null) {
+      //validates the response
+      if (!result.ok) {
+        setError(data.message);
+        return;
+      }
+
+      //sets the lore
+      if (data.location.lore === null) {
         setLore("");
       } else {
-        setLore(storedLore);
+        setLore(data.location.lore);
       }
+
       setLoadedKey(storageKey);
       setButtonLabel("Save");
       setError("");
@@ -64,7 +90,36 @@ export default function LocationDetails() {
     setButtonLabel("Saving…");
     setError("");
     try {
-      await AsyncStorage.setItem(storageKey, lore);
+      const token = await SecureStore.getItemAsync("token");
+
+      //checks if a token exists
+      if (!token) {
+        setButtonLabel("Save");
+        setError("please log in again");
+        return;
+      }
+
+      const url = `${process.env.EXPO_PUBLIC_API_URL}/locations`;
+
+      //sends an update request to the backend
+      const result = await fetch(`${url}/${locationId}/lore`, {
+        method: "PATCH",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ lore }),
+      });
+
+      const data = await result.json();
+
+      //validates the result
+      if (!result.ok) {
+        setButtonLabel("Save");
+        setError(data.message);
+        return;
+      }
+
       setButtonLabel("Saved");
     } catch {
       setButtonLabel("Save");
@@ -75,9 +130,11 @@ export default function LocationDetails() {
   return (
     <View style={detailStyles.screen}>
       <Header
-        backFallback={regionId
-          ? { pathname: "/region-folder", params: { id: regionId } }
-          : "/location-storage"}
+        backFallback={
+          regionId
+            ? { pathname: "/region-folder", params: { id: regionId } }
+            : "/location-storage"
+        }
       />
       <PageScroll>
         <View style={detailStyles.regionsContent}>
