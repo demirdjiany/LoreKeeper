@@ -1,10 +1,9 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
-import { File, Paths } from "expo-file-system";
+import { File } from "expo-file-system";
 import { Image } from "expo-image";
 import * as ImagePicker from "expo-image-picker";
 import { router } from "expo-router";
-import { useEffect, useState } from "react";
-import { Modal, Platform, Pressable, Text, View } from "react-native";
+import { useContext, useEffect, useState } from "react";
+import { Modal, Pressable, Text, View } from "react-native";
 import {
   GestureDetector,
   GestureHandlerRootView,
@@ -17,6 +16,7 @@ import Animated, {
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { layoutStyles } from "../styles/layout";
 
+import { SessionContext } from "@/context/session";
 import Footer from "../components/footer";
 import Header from "../components/header";
 import PageScroll from "../components/page-scroll";
@@ -39,71 +39,93 @@ export default function WorldMap() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [viewerSize, setViewerSize] = useState({ width: 0, height: 0 });
+  const [reload, setReload] = useState(0);
   const offsetX = useSharedValue(0);
   const dragStartX = useSharedValue(0);
+  const session = useContext(SessionContext);
 
   useEffect(() => {
     async function loadMaps() {
-      const stored = await AsyncStorage.getItem("worldMap");
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        // Earlier versions stored a single map under this key.
-        const entries: WorldMapEntry[] = Array.isArray(parsed)
-          ? parsed
-          : [{ ...parsed, id: parsed.uri }];
-        setMaps(
-          entries.filter(
-            (entry) => Platform.OS === "web" || new File(entry.uri).exists,
-          ),
-        );
+      const token = session?.token;
+
+      //check if token exists
+      if (!token) {
+        return;
       }
+
+      const url = `${process.env.EXPO_PUBLIC_API_URL}/maps`;
+
+      //gets the maps
+      const result = await fetch(url, {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      const data = await result.json();
+
+      //validates the response
+      if (!result.ok) {
+        setError(data.message);
+        return;
+      }
+
+      setMaps(data.maps);
       setReady(true);
     }
-
     loadMaps().catch(() =>
       setError("Could not load your maps. Reopen this screen to try again."),
     );
-  }, []);
+  }, [session?.token, reload]);
 
   async function pickMap() {
     if (!ready || busy) return;
+
     setBusy(true);
     setError("");
-    let copiedFile: File | undefined;
     try {
+      const url = `${process.env.EXPO_PUBLIC_API_URL}/maps`;
+      const token = session?.token;
+
+      //checks if a token exists
+      if (!token) {
+        return;
+      }
+
       const result = await ImagePicker.launchImageLibraryAsync({
         mediaTypes: ["images"],
-        base64: Platform.OS === "web",
       });
       if (result.canceled) return;
 
       const image = result.assets[0];
-      const id = Date.now().toString();
-      let uri: string;
-      if (Platform.OS === "web") {
-        if (!image.base64) throw new Error("Missing image data");
-        uri = `data:${image.mimeType};base64,${image.base64}`;
-      } else {
-        const source = new File(image.uri);
-        copiedFile = new File(
-          Paths.document,
-          `world-map-${id}${source.extension}`,
-        );
-        await source.copy(copiedFile);
-        uri = copiedFile.uri;
+      const file = new File(image.uri);
+
+      const formData = new FormData();
+
+      formData.append("image", file);
+
+      //post the formData to the backend
+      const response = await fetch(url, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+        body: formData,
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        setError(data.message);
+        return;
       }
 
-      const updated = [
-        ...maps,
-        { id, uri, width: image.width, height: image.height },
-      ];
-      await AsyncStorage.setItem("worldMap", JSON.stringify(updated));
-      setMaps(updated);
+      setReload(reload + 1);
     } catch {
       setError(
-        "Could not add the map. Try a smaller image or check available storage.",
+        "the upload file limit is 10MB or check your internet connection",
       );
-      if (copiedFile?.exists) await copiedFile.delete();
     } finally {
       setBusy(false);
     }
@@ -114,21 +136,34 @@ export default function WorldMap() {
     setBusy(true);
     setError("");
     try {
+      const url = `${process.env.EXPO_PUBLIC_API_URL}/maps`;
+      const token = session?.token;
+
+      //checks if a token exists
+      if (!token) {
+        return;
+      }
+
+      //deletes the map in database
+      const result = await fetch(`${url}/${map.id}`, {
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      const data = await result.json();
+
+      if (!result.ok) {
+        setError(data.message);
+        return;
+      }
+
       const updated = maps.filter((entry) => entry.id !== map.id);
-      await AsyncStorage.setItem("worldMap", JSON.stringify(updated));
+
       setMaps(updated);
       setRemoveId(null);
       setRemoving(false);
-      if (Platform.OS !== "web") {
-        const file = new File(map.uri);
-        if (
-          file.exists &&
-          file.parentDirectory.uri === Paths.document.uri &&
-          file.name.startsWith("world-map-")
-        ) {
-          await file.delete();
-        }
-      }
     } catch {
       setError("Could not finish removing the map.");
     } finally {
