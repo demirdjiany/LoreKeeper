@@ -1,12 +1,13 @@
-import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { router, useLocalSearchParams } from "expo-router";
+import * as SecureStore from "expo-secure-store";
 import { useEffect, useState } from "react";
 import { Modal, Pressable, Text, TextInput, View } from "react-native";
+import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 
+import EditButton from "@/components/edit-button";
 import SearchBar from "@/components/search-bar";
 import { nameSchema } from "@/validation/name";
-import EditButton from "@/components/edit-button";
 import Header from "../components/header";
 import PageScroll from "../components/page-scroll";
 import { styles as formStyles } from "../styles/auth";
@@ -20,7 +21,6 @@ type Location = {
 
 export default function RegionFolder() {
   const { id, name } = useLocalSearchParams<{ id: string; name: string }>();
-  const storageKey = `locations:${id}`;
 
   const [isLocationFormOpen, setLocationFormOpen] = useState(false);
   const [locationName, setLocationName] = useState("");
@@ -43,14 +43,38 @@ export default function RegionFolder() {
 
   useEffect(() => {
     async function loadLocations() {
-      const storedLocations = await AsyncStorage.getItem(storageKey);
-      setLocations(storedLocations ? JSON.parse(storedLocations) : []);
+      const token = await SecureStore.getItemAsync("token");
+
+      //check if token exists
+      if (!token) {
+        return;
+      }
+
+      const url = `${process.env.EXPO_PUBLIC_API_URL}/locations/region/${id}`;
+
+      //gets the region folders locations
+      const result = await fetch(url, {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      const data = await result.json();
+
+      //validates the response
+      if (!result.ok) {
+        console.warn(data.message);
+        return;
+      }
+
+      setLocations(data.locations);
     }
 
     loadLocations().catch((error) => {
       console.warn("locations not found");
     });
-  }, [storageKey]);
+  }, [id]);
 
   async function saveLocation() {
     if (busy) return;
@@ -68,18 +92,80 @@ export default function RegionFolder() {
     setBusy(true);
     setError("");
     try {
-      let updatedLocations: Location[];
-      if (selected && confirmRemove) {
-        updatedLocations = locations.filter((location) => location.id !== selected.id);
-      } else if (selected) {
-        updatedLocations = locations.map((location) =>
-          location.id === selected.id ? { ...location, name } : location
-        );
-      } else {
-        updatedLocations = [...locations, { id: Date.now().toString(), name }];
+      const token = await SecureStore.getItemAsync("token");
+
+      //checks if a token exists
+      if (!token) {
+        return;
       }
 
-      await AsyncStorage.setItem(storageKey, JSON.stringify(updatedLocations));
+      const url = `${process.env.EXPO_PUBLIC_API_URL}/locations`;
+
+      let updatedLocations: Location[];
+      if (selected && confirmRemove) {
+        //deletes location from the database
+        const result = await fetch(`${url}/${selected.id}`, {
+          method: "DELETE",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+
+        const data = await result.json();
+        //validate the result
+        if (!result.ok) {
+          setError(data.message);
+          return;
+        }
+
+        updatedLocations = locations.filter(
+          (location) => location.id !== selected.id,
+        );
+      } else if (selected) {
+        //update the location
+        const result = await fetch(`${url}/${selected.id}`, {
+          method: "PATCH",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ name }),
+        });
+
+        const data = await result.json();
+
+        //validates the result
+        if (!result.ok) {
+          setError(data.message);
+          return;
+        }
+
+        updatedLocations = locations.map((location) =>
+          location.id === selected.id ? { ...location, name } : location,
+        );
+      } else {
+        // creating new locations
+        const result = await fetch(url, {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ name, regionId: id }),
+        });
+
+        const data = await result.json();
+
+        //validates the response
+        if (!result.ok) {
+          setError(data.message);
+          return;
+        }
+
+        //stores the updated location
+        updatedLocations = [...locations, data.location];
+      }
+
       setLocations(updatedLocations);
       if (selected && confirmRemove) {
         await AsyncStorage.removeItem(`lore:${id}:${selected.id}`);
@@ -111,7 +197,10 @@ export default function RegionFolder() {
             <Text style={[styles.regionsTitle, styles.title]}>
               {name || "Region"}
             </Text>
-            <EditButton label={editing ? "Done" : "Edit"} onPress={() => setEditing(!editing)} />
+            <EditButton
+              label={editing ? "Done" : "Edit"}
+              onPress={() => setEditing(!editing)}
+            />
           </View>
           <SearchBar
             text="locations"
@@ -172,13 +261,19 @@ export default function RegionFolder() {
       <Modal
         transparent
         visible={isLocationFormOpen}
-        onRequestClose={() => { if (!busy) closeLocationForm(); }}
+        onRequestClose={() => {
+          if (!busy) closeLocationForm();
+        }}
       >
         <SafeAreaProvider>
           <SafeAreaView style={styles.folderBackdrop}>
             <View style={styles.folderDialog}>
               <Text style={styles.dialogTitle}>
-                {confirmRemove ? "Remove location?" : selected ? "Rename Location" : "Create Location"}
+                {confirmRemove
+                  ? "Remove location?"
+                  : selected
+                    ? "Rename Location"
+                    : "Create Location"}
               </Text>
               {confirmRemove && selected ? (
                 <Text style={styles.removeFolderMessage}>
@@ -192,7 +287,9 @@ export default function RegionFolder() {
                   onChangeText={setLocationName}
                 />
               )}
-              {error !== "" && <Text style={formStyles.errorText}>{error}</Text>}
+              {error !== "" && (
+                <Text style={formStyles.errorText}>{error}</Text>
+              )}
               <View style={styles.dialogActions}>
                 <Pressable
                   style={[formStyles.button, styles.dialogAction]}
@@ -221,7 +318,9 @@ export default function RegionFolder() {
                   disabled={busy}
                   onPress={() => setConfirmRemove(true)}
                 >
-                  <Text style={[formStyles.buttonLabel, styles.removeFolderLabel]}>
+                  <Text
+                    style={[formStyles.buttonLabel, styles.removeFolderLabel]}
+                  >
                     Remove location
                   </Text>
                 </Pressable>
