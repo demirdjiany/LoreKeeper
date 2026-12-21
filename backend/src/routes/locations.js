@@ -12,6 +12,10 @@ const locationSchema = z.object({
   regionId: z.uuid("Invalid region Id"),
 });
 
+const renameSchema = z.object({
+  name: z.string().trim().min(1, "Enter a location name"),
+});
+
 router.post("/", async (req, res) => {
   const result = locationSchema.safeParse(req.body);
 
@@ -48,6 +52,47 @@ router.post("/", async (req, res) => {
   return res.status(201).json({
     message: "Location created successfully",
     location: newLocation,
+  });
+});
+
+router.get("/region/:regionId", async (req, res) => {
+  const result = z.uuid().safeParse(req.params.regionId);
+
+  //validate regionId
+  if (!result.success) {
+    return res.status(400).json({
+      message: "Invalid region ID",
+    });
+  }
+
+  //finds the first region the database returns
+  const region = await prisma.region.findFirst({
+    where: {
+      id: req.params.regionId,
+      userId: req.userId,
+    },
+  });
+
+  //checks if region is found
+  if (!region) {
+    return res.status(404).json({
+      message: "region is not found",
+    });
+  }
+
+  //retrieves the locations inside the region
+  const locations = await prisma.location.findMany({
+    where: {
+      regionId: region.id,
+    },
+    orderBy: {
+      createdAt: "asc",
+    },
+  });
+
+  return res.status(200).json({
+    message: "locations retrieved successfully",
+    locations: locations,
   });
 });
 
