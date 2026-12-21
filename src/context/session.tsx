@@ -1,9 +1,16 @@
 import * as SecureStore from "expo-secure-store";
 import { createContext, ReactNode, useEffect, useState } from "react";
 
+type User = {
+  id: string;
+  email: string;
+};
+
 type Session = {
+  user: User | null;
+  token: string | null;
   isLoggedIn: boolean;
-  login: (token: string) => Promise<void>;
+  login: (token: string, user: User) => Promise<void>;
   logout: () => Promise<void>;
 };
 
@@ -12,6 +19,8 @@ export const SessionContext = createContext<Session | null>(null);
 export function SessionProvider({ children }: { children: ReactNode }) {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [sessionReady, setSessionReady] = useState(false);
+  const [user, setUser] = useState<User | null>(null);
+  const [token, setToken] = useState<string | null>(null);
 
   useEffect(() => {
     async function loadSession() {
@@ -35,6 +44,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         });
 
         if (response.ok) {
+          const data = await response.json();
+          setToken(token);
+          setUser(data.user);
           setIsLoggedIn(true);
         } else if (response.status === 401 || response.status === 404) {
           await logout();
@@ -49,13 +61,17 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     loadSession();
   }, []);
 
-  async function login(token: string) {
+  async function login(token: string, user: User) {
     await SecureStore.setItemAsync("token", token);
+    setToken(token);
+    setUser(user);
     setIsLoggedIn(true);
   }
 
   async function logout() {
     await SecureStore.deleteItemAsync("token");
+    setToken(null);
+    setUser(null);
     setIsLoggedIn(false);
   }
 
@@ -64,7 +80,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <SessionContext.Provider value={{ isLoggedIn, login, logout }}>
+    <SessionContext.Provider value={{ isLoggedIn, login, logout, user, token }}>
       {children}
     </SessionContext.Provider>
   );

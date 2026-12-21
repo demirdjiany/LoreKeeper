@@ -1,6 +1,6 @@
 import { useLocalSearchParams } from "expo-router";
-import * as SecureStore from "expo-secure-store";
-import { useEffect, useState } from "react";
+import { SessionContext } from "@/context/session";
+import { useContext, useEffect, useState } from "react";
 import { Pressable, Text, TextInput, View } from "react-native";
 
 import Footer from "../components/footer";
@@ -25,6 +25,7 @@ export default function LocationDetails() {
   const [loadedKey, setLoadedKey] = useState("");
   const [buttonLabel, setButtonLabel] = useState("Save");
   const [error, setError] = useState("");
+  const session = useContext(SessionContext);
 
   useEffect(() => {
     let open = true;
@@ -35,7 +36,7 @@ export default function LocationDetails() {
         return;
       }
 
-      const token = await SecureStore.getItemAsync("token");
+      const token = session?.token;
 
       //check if token exists
       if (!token) {
@@ -82,7 +83,7 @@ export default function LocationDetails() {
     return () => {
       open = false;
     };
-  }, [storageKey, regionId, locationId]);
+  }, [storageKey, regionId, locationId, session?.token]);
 
   const canEdit = loadedKey === storageKey && buttonLabel !== "Saving…";
 
@@ -90,7 +91,7 @@ export default function LocationDetails() {
     setButtonLabel("Saving…");
     setError("");
     try {
-      const token = await SecureStore.getItemAsync("token");
+      const token = session?.token;
 
       //checks if a token exists
       if (!token) {

@@ -52,7 +52,7 @@ export default function Login() {
         return;
       }
 
-      await session.login(data.token);
+      await session.login(data.token, data.user);
     } catch {
       setErrorMessage("Could not save your login. Please try again");
     }

@@ -1,12 +1,12 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { router } from "expo-router";
-import * as SecureStore from "expo-secure-store";
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { Modal, Pressable, Text, TextInput, View } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 
 import EditButton from "@/components/edit-button";
 import SearchBar from "@/components/search-bar";
+import { SessionContext } from "@/context/session";
 import { nameSchema } from "@/validation/name";
 import Footer from "../components/footer";
 import Header from "../components/header";
@@ -31,10 +31,11 @@ export default function LocationStorage() {
   const [confirmRemove, setConfirmRemove] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const session = useContext(SessionContext);
 
   useEffect(() => {
     async function loadFolders() {
-      const token = await SecureStore.getItemAsync("token");
+      const token = session?.token;
 
       //check if token exists
       if (!token) {
@@ -65,7 +66,7 @@ export default function LocationStorage() {
     loadFolders().catch((error) => {
       console.warn("Could not load folders", error);
     });
-  }, []);
+  }, [session?.token]);
 
   function closeFolderForm() {
     setFolderFormOpen(false);
@@ -91,7 +92,7 @@ export default function LocationStorage() {
     setBusy(true);
     setError("");
     try {
-      const token = await SecureStore.getItemAsync("token");
+      const token = session?.token;
 
       //checks if token exists
       if (!token) {

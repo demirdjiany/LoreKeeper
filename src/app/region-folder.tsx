@@ -1,7 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { router, useLocalSearchParams } from "expo-router";
-import * as SecureStore from "expo-secure-store";
-import { useEffect, useState } from "react";
+import { SessionContext } from "@/context/session";
+import { useContext, useEffect, useState } from "react";
 import { Modal, Pressable, Text, TextInput, View } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 
@@ -32,6 +32,7 @@ export default function RegionFolder() {
   const [confirmRemove, setConfirmRemove] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const session = useContext(SessionContext);
 
   function closeLocationForm() {
     setSelected(null);
@@ -43,7 +44,7 @@ export default function RegionFolder() {
 
   useEffect(() => {
     async function loadLocations() {
-      const token = await SecureStore.getItemAsync("token");
+      const token = session?.token;
 
       //check if token exists
       if (!token) {
@@ -74,7 +75,7 @@ export default function RegionFolder() {
     loadLocations().catch((error) => {
       console.warn("locations not found");
     });
-  }, [id]);
+  }, [id, session?.token]);
 
   async function saveLocation() {
     if (busy) return;
@@ -92,7 +93,7 @@ export default function RegionFolder() {
     setBusy(true);
     setError("");
     try {
-      const token = await SecureStore.getItemAsync("token");
+      const token = session?.token;
 
       //checks if a token exists
       if (!token) {
